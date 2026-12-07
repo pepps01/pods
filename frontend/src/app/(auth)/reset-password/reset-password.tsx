@@ -38,7 +38,7 @@ export function ResetPassword() {
       <section className="flex flex-col gap-3">
         <h1 className="text-3xl font-black tracking-[-0.02em]">Password changed</h1>
         <p className="text-[15px] text-muted">You&rsquo;ve been signed out on every device. Sign in with your new password.</p>
-        <Link href="/login" className="flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-bold text-white no-underline hover:text-white">
+        <Link href="/login" className="flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-bold text-on-ink no-underline hover:text-on-ink">
           Sign in
         </Link>
       </section>

@@ -3,8 +3,8 @@ import Link from 'next/link';
 
 const STATUS: Record<StoryStatus, { label: string; cls: string }> = {
   draft: { label: 'Draft', cls: 'bg-chip text-body' },
-  scheduled: { label: 'Scheduled', cls: 'bg-[#FFF1D6] text-[#7A5200]' },
-  published: { label: 'Published', cls: 'bg-[#E3F1EA] text-[#1F6B4F]' },
+  scheduled: { label: 'Scheduled', cls: 'bg-warning-soft text-warning' },
+  published: { label: 'Published', cls: 'bg-success-soft text-success' },
   hidden: { label: 'Hidden', cls: 'bg-ember-soft text-ember-deep' },
 };
 

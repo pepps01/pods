@@ -7,13 +7,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FollowButton } from '@/components/follow-button';
 import { TipModal } from '@/components/payments';
 import { StoryCard } from '@/components/story-card';
-import { Button, Card as Box, s } from '@/components/ui';
+import { Button, Card as Box, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { fonts, useColors } from '@/theme';
 
 /** A writer's public profile: counts, Follow, and their stories. */
 export default function ProfileScreen() {
+  const colors = useColors();
+  const s = useUi();
   const { username } = useLocalSearchParams<{ username: string }>();
   const { user, loading } = useAuth();
   const { width } = useWindowDimensions();

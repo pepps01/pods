@@ -4,10 +4,10 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StoryCard } from '@/components/story-card';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, useColors, useStyles } from '@/theme';
 
 // Saved arrives with bookmarks (M5).
 const TABS: { key: LibraryTab; label: string; empty: string }[] = [
@@ -17,6 +17,9 @@ const TABS: { key: LibraryTab; label: string; empty: string }[] = [
 ];
 
 export default function Library() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   const { user, loading } = useAuth();
   const { width } = useWindowDimensions();
   const [tab, setTab] = useState<LibraryTab>('reading');
@@ -121,7 +124,8 @@ export default function Library() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   tab: {
     height: 36,
     paddingHorizontal: 16,

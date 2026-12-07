@@ -3,15 +3,15 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, useColors, useStyles } from '@/theme';
 
 const B = ({ children }: { children: React.ReactNode }) => <Text style={{ fontFamily: fonts.bold }}>{children}</Text>;
 
-function describe(n: NotificationItem): { text: React.ReactNode; go: (() => void) | null } {
+function describe(n: NotificationItem, colors: Palette): { text: React.ReactNode; go: (() => void) | null } {
   const who = <B>{n.actor?.displayName ?? 'Someone'}</B>;
   const title = <B>{n.story?.title || 'your story'}</B>;
   const quote = n.comment ? <Text style={{ color: colors.muted }}> “{n.comment.excerpt}”</Text> : null;
@@ -64,6 +64,9 @@ function describe(n: NotificationItem): { text: React.ReactNode; go: (() => void
 
 /** Notifications list. Opening it marks everything read; new ones stay highlighted for this visit. */
 export default function NotificationsScreen() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   const { user } = useAuth();
   const [items, setItems] = useState<NotificationItem[] | null | undefined>(undefined);
   const [next, setNext] = useState<string | null>(null);
@@ -145,13 +148,13 @@ export default function NotificationsScreen() {
             </View>
           }
           renderItem={({ item: n }) => {
-            const { text, go } = describe(n);
+            const { text, go } = describe(n, colors);
             return (
               <Pressable
                 accessibilityRole={go ? 'link' : undefined}
                 onPress={go ?? undefined}
                 disabled={!go}
-                style={({ pressed }) => [styles.row, !n.read && { backgroundColor: '#FFF4F0' }, pressed && { opacity: 0.8 }]}
+                style={({ pressed }) => [styles.row, !n.read && { backgroundColor: colors.emberSoft }, pressed && { opacity: 0.8 }]}
               >
                 <View style={[styles.avatar, { backgroundColor: n.story?.coverColor ?? '#2F5D50' }]}>
                   <Text style={{ fontFamily: fonts.black, fontSize: 15, color: colors.surface }}>
@@ -170,7 +173,8 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 8 },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   row: {

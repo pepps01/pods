@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { api } from '../lib/api';
-import { colors, fonts } from '../theme';
+import { fonts, useColors } from '../theme';
 
 /** Follow / Following toggle; updates at once and rolls back on failure. Visitors go to sign-in. */
 export function FollowButton({
@@ -20,6 +20,7 @@ export function FollowButton({
   compact?: boolean;
   onChange?: (following: boolean, followerCount: number) => void;
 }) {
+  const colors = useColors();
   const [following, setFollowing] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);

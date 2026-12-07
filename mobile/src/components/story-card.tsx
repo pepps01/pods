@@ -2,12 +2,13 @@ import { formatMoney, type ReadingPosition, type StoryCard as Card } from '@pods
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { api } from '@/lib/api';
-import { colors, fonts, radius } from '../theme';
+import { fonts, type Palette, radius, useStyles } from '../theme';
 
 export const openStory = (s: Pick<Card, 'id' | 'slug'>) => router.push(`/s/${s.slug ?? s.id}`);
 
 /** A story tile: cover colour, title, writer, length, and the reader's progress if any. */
 export function StoryCard({ story, progress, width }: { story: Card; progress?: ReadingPosition | null; width?: number }) {
+  const styles = useStyles(makeStyles);
   const done = progress ? Math.min(1, (progress.position + 1) / Math.max(1, story.segmentCount)) : 0;
   const meta = progress
     ? progress.completed
@@ -55,7 +56,8 @@ export function StoryCard({ story, progress, width }: { story: Card; progress?: 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   cover: { aspectRatio: 4 / 5, borderRadius: radius.tile, overflow: 'hidden', justifyContent: 'flex-end', padding: 12 },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, top: '45%', backgroundColor: colors.night, opacity: 0.45 },
   title: { fontFamily: fonts.black, fontSize: 17, lineHeight: 20, color: colors.surface },

@@ -10,9 +10,9 @@ import {
 } from '@pods/contracts';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
-import { colors, fonts } from '@/theme';
+import { fonts, useColors } from '@/theme';
 
 const OPTIONS: { key: StoryAccess; label: string; hint: string }[] = [
   { key: 'free', label: 'Free', hint: 'Anyone can read every segment.' },
@@ -32,6 +32,8 @@ export function PricingPanel({
   initial: StoryPricing | undefined;
   segmentCount: number;
 }) {
+  const colors = useColors();
+  const s = useUi();
   const [saved, setSaved] = useState<StoryPricing | undefined>(initial);
   const [access, setAccess] = useState<StoryAccess>(initial?.access ?? 'free');
   const [price, setPrice] = useState(toNaira(initial?.priceMinor ?? null) || '200');
@@ -137,7 +139,7 @@ export function PricingPanel({
       {!parsed.success && error(parsed.error.issues[0]?.message ?? 'Check the pricing.')}
       {tooMuchFree && error(`The story has ${segmentCount} segments. Keep the free preview shorter than that.`)}
       {message && (
-        <Text accessibilityRole="alert" style={[s.muted, { fontFamily: fonts.bold, color: message.ok ? '#2F5D50' : colors.emberText }]}>
+        <Text accessibilityRole="alert" style={[s.muted, { fontFamily: fonts.bold, color: message.ok ? colors.success : colors.emberText }]}>
           {message.text}
         </Text>
       )}

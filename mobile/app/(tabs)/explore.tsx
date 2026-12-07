@@ -15,9 +15,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SearchIcon } from '@/components/icons';
 import { StoryCard } from '@/components/story-card';
-import { Button, Card as Box, s } from '@/components/ui';
+import { Button, Card as Box, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
-import { colors, fonts, radius } from '@/theme';
+import { fonts, type Palette, radius, useColors, useStyles } from '@/theme';
 
 const TYPES: { key: SearchType; label: string }[] = [
   { key: 'stories', label: 'Stories' },
@@ -27,6 +27,9 @@ const TYPES: { key: SearchType; label: string }[] = [
 
 /** Search, categories, featured picks, collections and trending (PRD §5 "Explore"). */
 export default function Explore() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   const { width } = useWindowDimensions();
   const tile = (width - 16 * 2 - 12) / 2;
   const [text, setText] = useState('');
@@ -206,6 +209,7 @@ export default function Explore() {
 }
 
 function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+  const s = useUi();
   return (
     <View style={{ gap: 10 }}>
       <View>
@@ -238,6 +242,9 @@ function Row({ items }: { items: Card[] }) {
 }
 
 function Writers({ items }: { items: CreatorCard[] }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   return (
     <View style={{ gap: 8 }}>
       {items.map((c) => (
@@ -265,6 +272,8 @@ function Writers({ items }: { items: CreatorCard[] }) {
 }
 
 function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole={on === undefined ? 'button' : 'tab'}
@@ -277,7 +286,8 @@ function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: ()
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   search: {
     height: 48,
     flexDirection: 'row',

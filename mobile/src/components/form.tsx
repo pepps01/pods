@@ -1,7 +1,7 @@
 import { ApiError } from '@pods/api-client';
 import { Text, TextInput, View } from 'react-native';
-import { colors } from '../theme';
-import { s } from './ui';
+import { useColors } from '../theme';
+import { useUi } from './ui';
 
 export const errorMessage = (e: unknown) =>
   e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not reach Pods. Check your connection and try again.';
@@ -21,6 +21,8 @@ export function Field({
   errors?: string[];
   hint?: string;
 } & Omit<React.ComponentProps<typeof TextInput>, 'value' | 'onChangeText'>) {
+  const colors = useColors();
+  const s = useUi();
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.label}>{label}</Text>
@@ -44,10 +46,12 @@ export function Field({
 }
 
 export function Notice({ tone = 'error', children }: { tone?: 'error' | 'ok'; children: React.ReactNode }) {
+  const colors = useColors();
+  const s = useUi();
   return (
     <Text
       accessibilityRole={tone === 'error' ? 'alert' : 'text'}
-      style={[s.body, { color: tone === 'error' ? colors.emberDeep : '#1F6B4F', fontFamily: 'Lato_700Bold' }]}
+      style={[s.body, { color: tone === 'error' ? colors.emberDeep : colors.success, fontFamily: 'Lato_700Bold' }]}
     >
       {children}
     </Text>

@@ -61,7 +61,7 @@ export async function UsersView({ sp, title, fixedRole }: { sp: Search; title: s
             <option value="suspended">Suspended</option>
           </select>
         </label>
-        <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white">
+        <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-on-ink">
           Search
         </button>
       </form>
@@ -83,7 +83,7 @@ export async function UsersView({ sp, title, fixedRole }: { sp: Search; title: s
               </thead>
               <tbody>
                 {page.items.map((u) => (
-                  <tr key={u.id} className="border-b border-[#EFEDE9] last:border-0">
+                  <tr key={u.id} className="border-b border-line last:border-0">
                     <td className="px-5 py-3">
                       <span className="block font-semibold">{u.displayName}</span>
                       <span className="block text-[12px] text-muted">

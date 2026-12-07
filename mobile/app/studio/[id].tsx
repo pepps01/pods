@@ -18,14 +18,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PricingPanel } from '@/components/pricing-panel';
 import { StoryPreview } from '@/components/story-preview';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api, SITE_URL } from '@/lib/api';
 import { pickAndUpload } from '@/lib/images';
 import { errorText, newKey, type Seg, useStoryDraft } from '@/lib/story-draft';
-import { colors, coverColors, fonts, radius } from '@/theme';
+import { coverColors, fonts, radius, useColors } from '@/theme';
 
 /** /studio/new or /studio/<id>: loads the story, then hands it to the editor. */
 export default function EditStoryScreen() {
+  const colors = useColors();
+  const s = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
   const [story, setStory] = useState<StudioStoryDetail | null>(null);
@@ -56,6 +58,8 @@ export default function EditStoryScreen() {
 }
 
 function Editor({ initial, categories }: { initial: StudioStoryDetail | null; categories: CategoryResponse[] }) {
+  const colors = useColors();
+  const s = useUi();
   const d = useStoryDraft(initial);
   const [mode, setMode] = useState<'compose' | 'segments'>(initial?.segments.length ? 'segments' : 'compose');
   const [text, setText] = useState(() => joinSegments((initial?.segments ?? []).map((x) => x.body)));
@@ -228,8 +232,8 @@ function Editor({ initial, categories }: { initial: StudioStoryDetail | null; ca
             </Pressable>
           )}
           {notice && (
-            <View style={{ backgroundColor: '#E3F1EA', borderRadius: 12, padding: 12 }}>
-              <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: '#1F6B4F' }}>{notice}</Text>
+            <View style={{ backgroundColor: colors.successSoft, borderRadius: 12, padding: 12 }}>
+              <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: colors.success }}>{notice}</Text>
             </View>
           )}
 
@@ -488,6 +492,7 @@ function Chip({
   selected?: boolean;
   a11y?: string;
 }) {
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"

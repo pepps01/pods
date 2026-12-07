@@ -4,6 +4,7 @@ import { BIO_MAX, type MeResponse } from '@pods/contracts';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Alert, errorMessage, Field, fieldErrors, PrimaryButton } from '@/components/form-bits';
+import { ThemePicker } from '@/components/theme-picker';
 import { browserApi } from '@/lib/browser-api';
 import { IMAGE_ACCEPT, type ImageType, imageProblem, mediaSrc } from '@/lib/media';
 
@@ -37,6 +38,7 @@ export function AccountSettings({ user }: { user: MeResponse }) {
       <ProfileCard user={user} />
       {!user.emailVerified && <VerifyCard email={user.email} />}
       {user.role === 'reader' && <CreatorCard verified={user.emailVerified} />}
+      <AppearanceCard />
       <PasswordCard />
       <DataCard role={user.role} />
     </>
@@ -232,6 +234,20 @@ function CreatorCard({ verified }: { verified: boolean }) {
   );
 }
 
+function AppearanceCard() {
+  return (
+    <section className={card} aria-labelledby="appearance-h">
+      <div className="flex flex-col gap-1">
+        <h2 id="appearance-h" className={h2}>
+          Appearance
+        </h2>
+        <p className="text-sm text-muted">Dark mode is easier on the eyes at night. The reader is always dark.</p>
+      </div>
+      <ThemePicker />
+    </section>
+  );
+}
+
 function PasswordCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -321,7 +337,7 @@ function DataCard({ role }: { role: MeResponse['role'] }) {
               <Field name="password" label="Password" type="password" autoComplete="current-password" />
               {error ? <Alert>{errorMessage(error)}</Alert> : null}
               <div className="flex gap-3">
-                <button type="submit" disabled={busy} className="h-11 rounded-full bg-ember-deep px-5 text-sm font-bold text-white disabled:opacity-60">
+                <button type="submit" disabled={busy} className="h-11 rounded-full bg-danger px-5 text-sm font-bold text-white disabled:opacity-60">
                   {busy ? 'Deleting…' : 'Delete forever'}
                 </button>
                 <button type="button" onClick={() => setConfirming(false)} className="h-11 rounded-full border border-line-strong px-5 text-sm font-bold">

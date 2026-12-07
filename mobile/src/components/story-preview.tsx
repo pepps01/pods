@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts } from '../theme';
+import { nightColors as colors, fonts } from '../theme';
 
 /**
  * Full-screen preview, close to how readers will see the story:

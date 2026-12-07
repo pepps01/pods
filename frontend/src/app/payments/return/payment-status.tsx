@@ -57,7 +57,7 @@ export function PaymentStatusView({ reference, fromApp }: { reference: string; f
   }, [result, router, fromApp]);
 
   const back = result?.story ? storyPath(result.story) : result ? `/u/${result.creator.username}` : '/';
-  const btn = 'mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-bold text-white no-underline hover:text-white';
+  const btn = 'mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-bold text-on-ink no-underline hover:text-on-ink';
 
   if (fromApp) {
     return (

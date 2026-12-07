@@ -5,7 +5,11 @@
   --font-sans: var(--font-lato), system-ui, sans-serif;
 }
 
-/* The app is light-only for now; the reader has its own dark "night" surface. */
+/* Light and dark mode: tokens.css swaps the colour values under <html data-theme="dark">
+   (set before paint by the boot script in app/layout.tsx). The reader's "night" surface is
+   dark in both modes. Use `dark:` only for the rare case a role token does not cover. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 :root {
   color-scheme: light;
 }

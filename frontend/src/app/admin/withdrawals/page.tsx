@@ -36,7 +36,7 @@ export default async function AdminWithdrawalsPage({ searchParams }: { searchPar
             href={href(s)}
             aria-current={s === status ? 'page' : undefined}
             className={`flex h-9 items-center rounded-full border px-4 text-sm font-semibold no-underline ${
-              s === status ? 'border-ink bg-ink text-white hover:text-white' : 'border-line bg-surface text-ink'
+              s === status ? 'border-ink bg-ink text-on-ink hover:text-on-ink' : 'border-line bg-surface text-ink'
             }`}
           >
             {s ? LABEL[s] : 'All'}

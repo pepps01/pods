@@ -61,7 +61,7 @@ async function Results({ q, sp }: { q: string; sp: SP }) {
             href={`/explore${qsOf({ q, type: t.key === 'stories' ? undefined : t.key })}`}
             aria-current={t.key === type ? 'page' : undefined}
             className={`flex h-10 items-center rounded-full border px-[18px] text-sm font-semibold no-underline ${
-              t.key === type ? 'border-ink bg-ink text-white hover:text-white' : 'border-line bg-surface text-ink'
+              t.key === type ? 'border-ink bg-ink text-on-ink hover:text-on-ink' : 'border-line bg-surface text-ink'
             }`}
           >
             {t.label}

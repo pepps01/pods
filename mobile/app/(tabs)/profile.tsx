@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { fonts, useColors } from '@/theme';
 
 export default function Profile() {
+  const colors = useColors();
+  const s = useUi();
   const { user, loading, logout } = useAuth();
 
   return (

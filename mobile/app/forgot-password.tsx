@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage, Field, fieldErrors, Notice } from '@/components/form';
-import { Button, s, Wordmark } from '@/components/ui';
+import { Button, useUi, Wordmark } from '@/components/ui';
 import { api } from '@/lib/api';
 import { Text } from 'react-native';
 
 export default function ForgotPassword() {
+  const s = useUi();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);

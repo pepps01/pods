@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text, type TextStyle, View, type ViewStyle } from 'react-native';
-import { colors, fonts, radius } from '../theme';
+import { fonts, type Palette, radius, useColors, useStyles } from '../theme';
 
 export function Wordmark({ size = 30 }: { size?: number }) {
+  const colors = useColors();
+  const s = useUi();
   return (
     <Text accessibilityRole="header" accessibilityLabel="Pods" style={[s.wordmark, { fontSize: size }]}>
       pods<Text style={{ color: colors.ember }}>.</Text>
@@ -22,7 +24,8 @@ export function Button({
   disabled?: boolean;
   style?: ViewStyle;
 }) {
-  const v = VARIANTS[variant];
+  const s = useUi();
+  const v = variants(useColors())[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,17 +39,20 @@ export function Button({
   );
 }
 
-const VARIANTS: Record<'primary' | 'secondary' | 'ember', { box: ViewStyle; text: TextStyle }> = {
+const variants = (colors: Palette): Record<'primary' | 'secondary' | 'ember', { box: ViewStyle; text: TextStyle }> => ({
   primary: { box: { backgroundColor: colors.ink }, text: { color: colors.surface } },
   secondary: { box: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineStrong }, text: { color: colors.ink } },
-  ember: { box: { backgroundColor: colors.ember }, text: { color: colors.ink } },
-};
+  // Ember stays bright in dark mode, so its text stays dark.
+  ember: { box: { backgroundColor: colors.ember }, text: { color: colors.night } },
+});
 
 export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  const s = useUi();
   return <View style={[s.card, style]}>{children}</View>;
 }
 
 export function ComingSoon({ title, milestone, body }: { title: string; milestone: string; body: string }) {
+  const s = useUi();
   return (
     <View style={{ gap: 16 }}>
       <Text style={s.h1}>{title}</Text>
@@ -58,7 +64,8 @@ export function ComingSoon({ title, milestone, body }: { title: string; mileston
   );
 }
 
-export const s = StyleSheet.create({
+const makeUi = (colors: Palette) =>
+  StyleSheet.create({
   wordmark: { fontFamily: fonts.black, color: colors.ink, letterSpacing: -0.9 },
   h1: { fontFamily: fonts.black, fontSize: 30, color: colors.ink, letterSpacing: -0.6 },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, color: colors.body },
@@ -88,3 +95,6 @@ export const s = StyleSheet.create({
   label: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
   screen: { flex: 1, backgroundColor: colors.ground },
 });
+
+/** Shared text, card and input styles for the current light/dark mode. */
+export const useUi = () => useStyles(makeUi);

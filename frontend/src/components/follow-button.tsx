@@ -29,7 +29,7 @@ export function FollowButton({
 
   const base = 'flex h-11 items-center rounded-full px-5 text-[14px] font-bold no-underline disabled:opacity-60';
   const on = tone === 'dark' ? 'border border-white/40 text-white hover:text-white' : 'border border-line-strong text-ink';
-  const off = tone === 'dark' ? 'bg-white text-ink hover:text-ink' : 'bg-ink text-white hover:text-white';
+  const off = tone === 'dark' ? 'bg-white text-night hover:text-night' : 'bg-ink text-on-ink hover:text-on-ink';
 
   if (!signedIn) {
     return (

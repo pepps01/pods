@@ -55,7 +55,7 @@ export function SideNav({ signedIn }: { signedIn: boolean }) {
       </nav>
       <Link
         href="/studio/new"
-        className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-bold text-white no-underline hover:text-white"
+        className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-bold text-on-ink no-underline hover:text-on-ink"
       >
         <PlusIcon size={18} />
         Write a story
@@ -87,7 +87,7 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-label={label}
-              className="flex h-10 w-14 items-center justify-center rounded-tile bg-ink text-white hover:text-white"
+              className="flex h-10 w-14 items-center justify-center rounded-tile bg-ink text-on-ink hover:text-on-ink"
             >
               <Icon />
             </Link>

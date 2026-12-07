@@ -17,11 +17,11 @@ export function Card({ children, className = '' }: { children: React.ReactNode; 
 }
 
 const BADGES = {
-  ok: 'bg-[#E3F1EA] text-[#1F6B4F]',
-  warn: 'bg-[#FFF1D6] text-[#7A5200]',
+  ok: 'bg-success-soft text-success',
+  warn: 'bg-warning-soft text-warning',
   bad: 'bg-ember-soft text-ember-deep',
   neutral: 'bg-chip text-body',
-  ink: 'bg-ink text-white',
+  ink: 'bg-ink text-on-ink',
 } as const;
 
 export function Badge({ tone = 'neutral', children }: { tone?: keyof typeof BADGES; children: React.ReactNode }) {

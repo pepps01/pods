@@ -57,7 +57,7 @@ export function FakeCheckout({ reference, callback }: { reference: string; callb
                 type="button"
                 disabled={busy}
                 onClick={() => void finish('success')}
-                className="h-12 rounded-full bg-ink text-[15px] font-bold text-white disabled:opacity-50"
+                className="h-12 rounded-full bg-ink text-[15px] font-bold text-on-ink disabled:opacity-50"
               >
                 Pay (test)
               </button>

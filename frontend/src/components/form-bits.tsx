@@ -54,7 +54,7 @@ export function Alert({ tone = 'error', children }: { tone?: 'error' | 'ok'; chi
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-tile px-4 py-3 text-sm font-semibold ${tone === 'error' ? 'bg-ember-soft text-ember-deep' : 'bg-[#E3F1EA] text-[#1F6B4F]'}`}
+      className={`rounded-tile px-4 py-3 text-sm font-semibold ${tone === 'error' ? 'bg-ember-soft text-ember-deep' : 'bg-success-soft text-success'}`}
     >
       {children}
     </p>
@@ -66,7 +66,7 @@ export function PrimaryButton({ busy, children, ...rest }: React.ButtonHTMLAttri
     <button
       {...rest}
       disabled={busy || rest.disabled}
-      className={`h-12 rounded-full bg-ink px-5 text-[15px] font-bold text-white disabled:opacity-60 ${rest.className ?? ''}`}
+      className={`h-12 rounded-full bg-ink px-5 text-[15px] font-bold text-on-ink disabled:opacity-60 ${rest.className ?? ''}`}
     >
       {busy ? 'Please wait…' : children}
     </button>

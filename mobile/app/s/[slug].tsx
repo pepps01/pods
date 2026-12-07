@@ -27,7 +27,7 @@ import { CommentsModal, ReportModal, StoryActions, useEngagement, type Sheet } f
 import { track } from '@/lib/analytics';
 import { api, SITE_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { nightColors as colors, fonts } from '@/theme';
 
 const PAGE = 20;
 const HOLD_MS = 250;

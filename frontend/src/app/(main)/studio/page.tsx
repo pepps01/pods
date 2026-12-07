@@ -51,7 +51,7 @@ export default async function StudioPage({
         </Link>
         <Link
           href="/studio/new"
-          className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-white no-underline hover:text-white"
+          className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-on-ink no-underline hover:text-on-ink"
         >
           <PlusIcon size={18} />
           Write a story
@@ -68,7 +68,7 @@ export default async function StudioPage({
               href={href(t.status)}
               aria-current={active ? 'page' : undefined}
               className={`flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-semibold no-underline ${
-                active ? 'bg-ink text-white hover:text-white' : 'border border-line bg-surface text-body'
+                active ? 'bg-ink text-on-ink hover:text-on-ink' : 'border border-line bg-surface text-body'
               }`}
             >
               {t.label}

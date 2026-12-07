@@ -105,7 +105,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <button
         type="submit"
         disabled={busy}
-        className="mt-1 h-12 rounded-full bg-ink text-[15px] font-bold text-white disabled:opacity-60"
+        className="mt-1 h-12 rounded-full bg-ink text-[15px] font-bold text-on-ink disabled:opacity-60"
       >
         {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
       </button>

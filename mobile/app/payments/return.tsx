@@ -6,13 +6,15 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, useColors, useStyles } from '@/theme';
 
 const POLL_MS = 1500;
 const MAX_POLLS = 20;
 
 /** Target of `pods://payments/return?reference=…`: waits for the payment to settle, then opens the story. */
 export default function PaymentReturnScreen() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   const { reference } = useLocalSearchParams<{ reference?: string }>();
   const { user, loading } = useAuth();
   const [state, setState] = useState<
@@ -104,6 +106,7 @@ export default function PaymentReturnScreen() {
 }
 
 function Message({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={{ alignItems: 'center', gap: 12 }}>
       <Text style={styles.title} accessibilityRole="header">
@@ -116,6 +119,8 @@ function Message({ title, text, children }: { title: string; text: string; child
 }
 
 function Button({ label, onPress }: { label: string; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.surface }}>{label}</Text>
@@ -123,7 +128,8 @@ function Button({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   title: { fontFamily: fonts.black, fontSize: 22, color: colors.ink },

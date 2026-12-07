@@ -16,10 +16,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, useColors, useStyles } from '@/theme';
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof ApiError ? (e.fields ? Object.values(e.fields).flat().join(' ') : e.message) : fallback;
@@ -33,12 +33,12 @@ const TX_LABEL: Record<EarningsTransaction['type'], string> = {
   withdrawal_returned: 'Withdrawal returned',
   refund: 'Refund',
 };
-const W_STATUS: Record<Withdrawal['status'], { label: string; bg: string; fg: string }> = {
+const withdrawalLook = (colors: Palette): Record<Withdrawal['status'], { label: string; bg: string; fg: string }> => ({
   requested: { label: 'Requested', bg: colors.chip, fg: colors.body },
-  processing: { label: 'On its way', bg: '#FFF1D6', fg: '#7A5200' },
-  paid: { label: 'Paid', bg: '#E3F1EA', fg: '#1F6B4F' },
+  processing: { label: 'On its way', bg: colors.warningSoft, fg: colors.warning },
+  paid: { label: 'Paid', bg: colors.successSoft, fg: colors.success },
   failed: { label: 'Failed', bg: colors.emberSoft, fg: colors.emberDeep },
-};
+});
 
 type Data = {
   summary: EarningsSummary;
@@ -50,6 +50,9 @@ type Data = {
 
 /** The creator's earnings: balances, withdraw, bank account, per-story totals and activity. */
 export default function EarningsScreen() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   const { user } = useAuth();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -208,7 +211,7 @@ export default function EarningsScreen() {
                       {t.pendingUntil ? ` · pending until ${day(t.pendingUntil)}` : ''}
                     </Text>
                   </View>
-                  <Text style={[styles.amount, t.direction === 'in' && { color: '#1F6B4F' }]}>
+                  <Text style={[styles.amount, t.direction === 'in' && { color: colors.success }]}>
                     {t.direction === 'in' ? '+' : '−'}
                     {m(t.amountMinor)}
                   </Text>
@@ -233,8 +236,8 @@ export default function EarningsScreen() {
                       <Text style={[s.muted, { color: colors.emberText }]}>{w.failureReason}. The money is back in your balance.</Text>
                     )}
                   </View>
-                  <View style={{ backgroundColor: W_STATUS[w.status].bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
-                    <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: W_STATUS[w.status].fg }}>{W_STATUS[w.status].label}</Text>
+                  <View style={{ backgroundColor: withdrawalLook(colors)[w.status].bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+                    <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: withdrawalLook(colors)[w.status].fg }}>{withdrawalLook(colors)[w.status].label}</Text>
                   </View>
                 </View>
               ))
@@ -256,6 +259,7 @@ export default function EarningsScreen() {
 }
 
 function BackLink({ onPress }: { onPress: () => void }) {
+  const colors = useColors();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={10} style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.emberText }}>‹ Back</Text>
@@ -264,6 +268,8 @@ function BackLink({ onPress }: { onPress: () => void }) {
 }
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   return (
     <View style={[styles.stat, { flex: 1 }]}>
       <Text style={styles.statLabel}>{label}</Text>
@@ -284,6 +290,8 @@ function WithdrawCard({
   inFlight: boolean;
   onDone: () => Promise<void>;
 }) {
+  const colors = useColors();
+  const s = useUi();
   const available = BigInt(summary.availableMinor);
   const min = BigInt(summary.minWithdrawalMinor);
   const max = available < MAX_WITHDRAWAL_MINOR ? available : MAX_WITHDRAWAL_MINOR;
@@ -358,6 +366,9 @@ function WithdrawCard({
 
 /** Choose a bank, enter the number, see the name on the account, then save. */
 function AccountModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   const [banks, setBanks] = useState<Bank[] | null>(null);
   const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState('');
@@ -492,7 +503,8 @@ function AccountModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   stat: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 14, gap: 2 },
   statLabel: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted },
   statValue: { fontFamily: fonts.black, fontSize: 22, color: colors.ink },

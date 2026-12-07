@@ -1,9 +1,10 @@
 import { Image, Text, View } from 'react-native';
 import { api } from '@/lib/api';
-import { colors, fonts } from '../theme';
+import { fonts, useColors } from '../theme';
 
 /** Photo if there is one, initials otherwise. */
 export function Avatar({ name, mediaId, size = 60, uri }: { name: string; mediaId: string | null; size?: number; uri?: string | null }) {
+  const colors = useColors();
   const src = uri ?? (mediaId ? api.mediaUrl(mediaId) : null);
   if (src) {
     return <Image source={{ uri: src }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.line }} />;

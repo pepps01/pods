@@ -20,8 +20,8 @@ const TX_LABEL: Record<EarningsTransaction['type'], string> = {
 
 const W_STATUS: Record<Withdrawal['status'], { label: string; tone: string }> = {
   requested: { label: 'Requested', tone: 'bg-chip text-body' },
-  processing: { label: 'On its way', tone: 'bg-[#FFF1D6] text-[#7A5200]' },
-  paid: { label: 'Paid', tone: 'bg-[#E3F1EA] text-[#1F6B4F]' },
+  processing: { label: 'On its way', tone: 'bg-warning-soft text-warning' },
+  paid: { label: 'Paid', tone: 'bg-success-soft text-success' },
   failed: { label: 'Failed', tone: 'bg-ember-soft text-ember-deep' },
 };
 
@@ -29,10 +29,10 @@ const day = (iso: string) => new Intl.DateTimeFormat('en-NG', { dateStyle: 'medi
 
 function Stat({ label, value, note, strong }: { label: string; value: string; note?: string; strong?: boolean }) {
   return (
-    <div className={`flex flex-col gap-1 rounded-card border p-4 ${strong ? 'border-ink bg-ink text-white' : 'border-line bg-surface'}`}>
-      <span className={`text-[12px] font-bold uppercase tracking-[0.06em] ${strong ? 'text-white/70' : 'text-muted'}`}>{label}</span>
+    <div className={`flex flex-col gap-1 rounded-card border p-4 ${strong ? 'border-ink bg-ink text-on-ink' : 'border-line bg-surface'}`}>
+      <span className={`text-[12px] font-bold uppercase tracking-[0.06em] ${strong ? 'text-on-ink/70' : 'text-muted'}`}>{label}</span>
       <span className="text-[26px] font-black tabular-nums leading-tight">{value}</span>
-      {note && <span className={`text-[12px] ${strong ? 'text-white/70' : 'text-muted'}`}>{note}</span>}
+      {note && <span className={`text-[12px] ${strong ? 'text-on-ink/70' : 'text-muted'}`}>{note}</span>}
     </div>
   );
 }
@@ -151,7 +151,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
                     {t.withdrawalStatus && t.type === 'withdrawal' && ` · ${W_STATUS[t.withdrawalStatus].label}`}
                   </p>
                 </div>
-                <span className={`shrink-0 font-bold tabular-nums ${t.direction === 'in' ? 'text-[#1F6B4F]' : 'text-ink'}`}>
+                <span className={`shrink-0 font-bold tabular-nums ${t.direction === 'in' ? 'text-success' : 'text-ink'}`}>
                   {t.direction === 'in' ? '+' : '−'}
                   {m(t.amountMinor)}
                 </span>

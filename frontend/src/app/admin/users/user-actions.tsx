@@ -94,7 +94,7 @@ export function UserActions({ user }: { user: AdminUser }) {
       <dialog
         ref={dialog}
         onClose={() => setPending(null)}
-        className="m-auto w-[min(92vw,460px)] rounded-[18px] border border-line p-0 text-left backdrop:bg-ink/40"
+        className="m-auto w-[min(92vw,460px)] rounded-[18px] border border-line p-0 text-left backdrop:bg-black/50"
       >
         <form onSubmit={submit} className="flex flex-col gap-4 p-6">
           <h2 className="text-xl font-black">{pending?.title}</h2>
@@ -128,8 +128,8 @@ export function UserActions({ user }: { user: AdminUser }) {
             <button
               type="submit"
               disabled={busy}
-              className={`h-11 rounded-full px-5 text-sm font-bold text-white disabled:opacity-60 ${
-                pending?.danger ? 'bg-ember-text' : 'bg-ink'
+              className={`h-11 rounded-full px-5 text-sm font-bold disabled:opacity-60 ${
+                pending?.danger ? 'bg-danger text-white' : 'bg-ink text-on-ink'
               }`}
             >
               {busy ? 'Saving…' : pending?.confirm}

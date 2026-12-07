@@ -42,7 +42,7 @@ export function AuditTable({ items, compact = false }: { items: AuditEntry[]; co
         </thead>
         <tbody>
           {items.map((e) => (
-            <tr key={e.id} className="border-b border-[#EFEDE9] align-top last:border-0">
+            <tr key={e.id} className="border-b border-line align-top last:border-0">
               <td className="whitespace-nowrap px-5 py-3 text-muted">{formatDate(e.createdAt)}</td>
               <td className="px-3 py-3 font-semibold">@{e.admin.username}</td>
               <td className="px-3 py-3">

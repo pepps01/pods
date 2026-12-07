@@ -8,15 +8,18 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '@/lib/auth';
 import { listenForPushTaps } from '@/lib/push';
-import { colors } from '@/theme';
+import { useColors, useScheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const colors = useColors();
+  const scheme = useScheme();
   const [loaded] = useFonts({ Lato_400Regular, Lato_400Regular_Italic, Lato_700Bold, Lato_900Black });
 
   useEffect(() => {
@@ -25,12 +28,17 @@ export default function RootLayout() {
 
   useEffect(() => listenForPushTaps(), []);
 
+  // The window behind the screens (seen during transitions and keyboard moves) follows the mode.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.ground);
+  }, [colors.ground]);
+
   if (!loaded) return null;
 
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="login" options={{ presentation: 'modal' }} />

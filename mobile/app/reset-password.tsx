@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage, Field, fieldErrors, Notice } from '@/components/form';
-import { Button, s, Wordmark } from '@/components/ui';
+import { Button, useUi, Wordmark } from '@/components/ui';
 import { api } from '@/lib/api';
 
 /** Opened from the reset email on a phone (pods://reset-password?token=… or the https app link). */
 export default function ResetPassword() {
+  const s = useUi();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);

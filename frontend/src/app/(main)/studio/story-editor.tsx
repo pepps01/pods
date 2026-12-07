@@ -532,7 +532,7 @@ export function StoryEditor({
         </div>
       )}
       {notice && (
-        <p role="status" className="rounded-xl bg-[#E3F1EA] px-4 py-3 text-sm font-semibold text-[#1F6B4F]">
+        <p role="status" className="rounded-xl bg-success-soft px-4 py-3 text-sm font-semibold text-success">
           {notice}
         </p>
       )}
@@ -547,7 +547,7 @@ export function StoryEditor({
               onChange={(e) => changeMeta({ title: e.target.value })}
               placeholder="Story title"
               maxLength={120}
-              className="bg-transparent text-[30px] font-black tracking-[-0.02em] outline-none placeholder:text-[#B9B5AE]"
+              className="bg-transparent text-[30px] font-black tracking-[-0.02em] outline-none placeholder:text-muted"
             />
           </label>
 
@@ -565,7 +565,7 @@ export function StoryEditor({
                   role="tab"
                   aria-selected={mode === m}
                   onClick={() => switchMode(m)}
-                  className={`h-8 rounded-full px-4 text-[13px] font-bold ${mode === m ? 'bg-ink text-white' : 'text-body'}`}
+                  className={`h-8 rounded-full px-4 text-[13px] font-bold ${mode === m ? 'bg-ink text-on-ink' : 'text-body'}`}
                 >
                   {label}
                 </button>
@@ -580,7 +580,7 @@ export function StoryEditor({
                 step={20}
                 value={target}
                 onChange={(e) => onTarget(Number(e.target.value))}
-                className="accent-[#121212]"
+                className="accent-ink"
               />
             </label>
           </div>
@@ -650,7 +650,7 @@ export function StoryEditor({
                         <button
                           type="button"
                           onClick={() => updateSeg(s.key, { mediaId: null, imageUrl: null })}
-                          className="absolute right-2 top-2 rounded-full bg-ink/80 px-3 py-1 text-[12px] font-bold text-white"
+                          className="absolute right-2 top-2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-bold text-white"
                         >
                           Remove image
                         </button>
@@ -738,7 +738,7 @@ export function StoryEditor({
                     type="button"
                     onClick={() => void publish()}
                     disabled={busy !== null}
-                    className="h-11 rounded-full bg-ember text-sm font-bold text-ink disabled:opacity-60"
+                    className="h-11 rounded-full bg-ember text-sm font-bold text-night disabled:opacity-60"
                   >
                     {busy === 'publish' ? 'Publishing…' : 'Publish now'}
                   </button>
@@ -771,7 +771,7 @@ export function StoryEditor({
                         type="button"
                         onClick={() => void schedule()}
                         disabled={busy !== null}
-                        className="h-10 flex-1 rounded-full bg-ink text-sm font-bold text-white disabled:opacity-60"
+                        className="h-10 flex-1 rounded-full bg-ink text-sm font-bold text-on-ink disabled:opacity-60"
                       >
                         {busy === 'schedule' ? 'Scheduling…' : 'Schedule'}
                       </button>

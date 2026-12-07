@@ -21,7 +21,7 @@ export default async function ProfilePage() {
         {user.role === 'admin' && (
           <Link
             href="/admin"
-            className="flex h-11 items-center rounded-full bg-ink px-5 text-sm font-bold text-white no-underline hover:text-white"
+            className="flex h-11 items-center rounded-full bg-ink px-5 text-sm font-bold text-on-ink no-underline hover:text-on-ink"
           >
             Open admin
           </Link>

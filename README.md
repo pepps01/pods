@@ -67,7 +67,19 @@ The app calls the API on your computer's LAN address (port 4000), so the phone m
 
 - **Email links:** sign-up sends a confirmation link and "Forgot password?" sends a reset link; both arrive in Mailpit (http://localhost:8025). Readers become creators themselves from their profile once the email is confirmed.
 - **Images:** avatars, story covers and segment images are uploaded straight from the browser or phone to storage with a short-lived signed URL, up to 5 MB (JPEG, PNG, WebP). Covers and avatars are public (`/api/v1/media/<id>` redirects to them); segment images are private and only shown to readers who may read that segment. Browser uploads need CORS on the buckets (allow `PUT` from `http://localhost:3000`).
-- **Push:** the app registers its Expo push token after sign-in. With `PUSH_DRIVER=log` (the default) pushes are only written to the API log; `PUSH_DRIVER=expo` sends them. Real pushes need a development build with an EAS project id (`eas init`), not Expo Go.
+- **Push:** the app registers its Expo push token after sign-in. With `PUSH_DRIVER=log` (the default) pushes are only written to the API log; `PUSH_DRIVER=expo` sends them through Expo's push service, which delivers to Android through Firebase Cloud Messaging and to iPhones through APNs. To switch on real pushes:
+  1. `eas init` in `mobile/`, then set `EAS_PROJECT_ID` (in EAS environment variables, or your shell for local builds).
+  2. Create a Firebase project, add an Android app with package `ng.pods.app`, and download `google-services.json`. Put it in `mobile/` for local builds (it is git-ignored), or upload it as the EAS **file** variable `GOOGLE_SERVICES_JSON`. `mobile/app.config.ts` picks up either.
+  3. In Firebase, create a service-account key for FCM v1 and upload it with `eas credentials` (Android → Push Notifications). iOS needs no Firebase: EAS sets up the APNs key.
+  4. Build a development build (`eas build --profile development`); Expo Go cannot receive these pushes. Set `PUSH_DRIVER=expo` (and optionally `EXPO_ACCESS_TOKEN`) on the API.
+
+### Light and dark mode
+
+Web and mobile follow the system setting by default; people can pick System, Light or Dark under Profile → Appearance (web) or Account → Appearance (mobile). The story reader is always dark.
+
+- Colours are roles, not hues: `packages/tokens` has `colors` (light) and `darkColors` with the same names, and `tokens.test.ts` checks WCAG AA contrast for both. In dark mode `ink` turns light and `surface` dark, so text on an `ink` button uses `on-ink`; text on `ember` or white uses the fixed `night`.
+- Web: `<html data-theme>` is set by a small script in `app/layout.tsx` before the page paints; `tokens.css` swaps the CSS variables. Use the role classes (`bg-surface`, `text-ink`, `text-muted`, `bg-success-soft`…) rather than raw hex values.
+- Mobile: `useColors()` for inline colours and `useStyles(makeStyles)` for style sheets (`src/theme.ts`); reader screens use the fixed `nightColors`.
 - **Stats:** readers' devices send batched events (open, each screen, paywall, finish); writers see them on the story's stats page.
 - **Refunds:** Admin → Payments → Refund… reverses a sale in the ledger, removes the reader's access and asks the provider to refund. It is refused if the writer has already withdrawn the money.
 - **Deep links:** `pods://` links and, once the domain is live, `https://pods.ng/s/…`, `/u/…`, `/verify-email` and `/reset-password` open the app. The web serves `/.well-known/apple-app-site-association` (`APPLE_TEAM_ID`) and `/.well-known/assetlinks.json` (`ANDROID_CERT_SHA256`).

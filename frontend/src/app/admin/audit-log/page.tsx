@@ -30,7 +30,7 @@ export default async function AuditLogPage({
                 key={e.value}
                 href={e.value ? `/admin/audit-log?entity=${e.value}` : '/admin/audit-log'}
                 className={`flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold no-underline ${
-                  on ? 'border-ink bg-ink text-white hover:text-white' : 'border-line bg-surface'
+                  on ? 'border-ink bg-ink text-on-ink hover:text-on-ink' : 'border-line bg-surface'
                 }`}
               >
                 {e.label}

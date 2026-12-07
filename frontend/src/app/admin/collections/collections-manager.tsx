@@ -58,7 +58,7 @@ export function CollectionsManager({ items }: { items: AdminCollection[] }) {
           <span className="text-[12px] font-semibold text-muted">Description (optional)</span>
           <input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={280} className={inputCls} />
         </label>
-        <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-on-ink disabled:opacity-60">
           Create
         </button>
         {error && (
@@ -123,7 +123,7 @@ function CollectionCard({ collection: c }: { collection: AdminCollection }) {
             type="button"
             disabled={busy}
             onClick={() => void run(() => browserApi.admin.collections.update(c.id, { title, description }))}
-            className="h-10 rounded-full bg-ink px-4 text-sm font-bold text-white disabled:opacity-60"
+            className="h-10 rounded-full bg-ink px-4 text-sm font-bold text-on-ink disabled:opacity-60"
           >
             Save
           </button>

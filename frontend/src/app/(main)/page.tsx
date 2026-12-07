@@ -111,7 +111,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             {canWrite && (
               <li>
                 <Link href="/studio/new" className="flex w-16 shrink-0 flex-col items-center gap-1.5 no-underline">
-                  <span className="flex size-[62px] items-center justify-center rounded-full border-2 border-dashed border-[#B9B5AE] text-ink">
+                  <span className="flex size-[62px] items-center justify-center rounded-full border-2 border-dashed border-line-strong text-ink">
                     <PlusIcon />
                   </span>
                   <span className="text-[11px] font-medium">New pod</span>
@@ -171,7 +171,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 aria-current={f.key === feed ? 'page' : undefined}
                 scroll={false}
                 className={`flex h-10 items-center rounded-full border px-[18px] text-sm font-semibold no-underline ${
-                  f.key === feed ? 'border-ink bg-ink text-white hover:text-white' : 'border-line bg-surface text-ink'
+                  f.key === feed ? 'border-ink bg-ink text-on-ink hover:text-on-ink' : 'border-line bg-surface text-ink'
                 }`}
               >
                 {f.label}
@@ -186,7 +186,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </p>
               <Link
                 href="/login?next=%2F%3Ffeed%3Dfollowing"
-                className="mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-bold text-white no-underline hover:text-white"
+                className="mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-bold text-on-ink no-underline hover:text-on-ink"
               >
                 Sign in
               </Link>
@@ -247,7 +247,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <aside className="hidden w-[300px] shrink-0 flex-col gap-5 pt-6 xl:flex">
         <section className="flex flex-col gap-2 rounded-card bg-ember-soft p-5">
           <h2 className="text-base font-bold">Pods is better on your phone</h2>
-          <p className="text-[13px] leading-normal text-[#4A2216]">
+          <p className="text-[13px] leading-normal text-ember-deep">
             Swipe through stories, get notified when writers you follow post, and read offline.
           </p>
         </section>
@@ -265,7 +265,7 @@ function ApiStatus({ health }: { health: HealthResponse | null }) {
       <h2 className="text-base font-bold">API status</h2>
       {health ? (
         <>
-          <p className={ok ? 'font-bold text-[#2F5D50]' : 'font-bold text-ember-text'}>
+          <p className={ok ? 'font-bold text-success' : 'font-bold text-ember-text'}>
             {ok ? 'All systems up' : 'Degraded'} · {health.version}
           </p>
           <ul className="text-muted">

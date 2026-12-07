@@ -5,15 +5,17 @@ import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { errorMessage, Field, fieldErrors, Notice } from '@/components/form';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api, SITE_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { pickAndUpload } from '@/lib/images';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, setThemeChoice, type ThemeChoice, useColors, useThemeChoice } from '@/theme';
 
-const h2 = { fontFamily: fonts.black, fontSize: 18, color: colors.ink } as const;
+const heading = (colors: Palette) => ({ fontFamily: fonts.black, fontSize: 18, color: colors.ink }) as const;
 
 export default function Settings() {
+  const colors = useColors();
+  const s = useUi();
   const { user, reload, adopt, forget } = useAuth();
   if (!user) {
     return (
@@ -21,6 +23,7 @@ export default function Settings() {
         <View style={{ padding: 20, gap: 16 }}>
           <Text style={s.body}>Sign in to change your account.</Text>
           <Button label="Sign in" onPress={() => router.replace('/login')} />
+          <AppearanceCard />
         </View>
       </SafeAreaView>
     );
@@ -36,6 +39,7 @@ export default function Settings() {
           <ProfileCard key={user.id} reload={reload} />
           {!user.emailVerified && <VerifyCard email={user.email} />}
           {user.role === 'reader' && <CreatorCard verified={user.emailVerified} adopt={adopt} />}
+          <AppearanceCard />
           <PasswordCard adopt={adopt} />
           <DataCard role={user.role} forget={forget} />
         </ScrollView>
@@ -45,6 +49,7 @@ export default function Settings() {
 }
 
 function ProfileCard({ reload }: { reload: () => Promise<void> }) {
+  const colors = useColors();
   const { user } = useAuth();
   const [v, setV] = useState({
     displayName: user!.displayName,
@@ -136,12 +141,52 @@ function ProfileCard({ reload }: { reload: () => Promise<void> }) {
   );
 }
 
+const THEME_CHOICES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+/** System / Light / Dark. Saved on this device; the reader is always dark. */
+function AppearanceCard() {
+  const colors = useColors();
+  const s = useUi();
+  const choice = useThemeChoice();
+  return (
+    <Card style={{ gap: 12 }}>
+      <Text style={heading(colors)}>Appearance</Text>
+      <Text style={s.muted}>Dark mode is easier on the eyes at night. The reader is always dark.</Text>
+      <View
+        accessibilityRole="radiogroup"
+        style={{ flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.ground, padding: 4 }}
+      >
+        {THEME_CHOICES.map((c) => {
+          const on = choice === c.value;
+          return (
+            <Pressable
+              key={c.value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              onPress={() => setThemeChoice(c.value)}
+              style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', backgroundColor: on ? colors.ink : 'transparent' }}
+            >
+              <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: on ? colors.onInk : colors.body }}>{c.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
 function VerifyCard({ email }: { email: string }) {
+  const colors = useColors();
+  const s = useUi();
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
   const [error, setError] = useState<unknown>(null);
   return (
     <Card style={{ gap: 12 }}>
-      <Text style={h2}>Confirm your email</Text>
+      <Text style={heading(colors)}>Confirm your email</Text>
       <Text style={s.body}>We sent a link to {email}. Confirm it to publish stories and receive earnings.</Text>
       {error ? <Notice>{errorMessage(error)}</Notice> : state === 'sent' ? <Notice tone="ok">Sent. Check your inbox.</Notice> : null}
       <Button
@@ -165,11 +210,13 @@ function VerifyCard({ email }: { email: string }) {
 }
 
 function CreatorCard({ verified, adopt }: { verified: boolean; adopt: ReturnType<typeof useAuth>['adopt'] }) {
+  const colors = useColors();
+  const s = useUi();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   return (
     <Card style={{ gap: 12 }}>
-      <Text style={h2}>Write on Pods</Text>
+      <Text style={heading(colors)}>Write on Pods</Text>
       <Text style={s.body}>Creator mode lets you write, publish and sell stories. Readers can follow and tip you.</Text>
       {!verified && <Text style={s.muted}>Confirm your email first.</Text>}
       {error ? <Notice>{errorMessage(error)}</Notice> : null}
@@ -193,6 +240,7 @@ function CreatorCard({ verified, adopt }: { verified: boolean; adopt: ReturnType
 }
 
 function PasswordCard({ adopt }: { adopt: ReturnType<typeof useAuth>['adopt'] }) {
+  const colors = useColors();
   const [v, setV] = useState({ currentPassword: '', newPassword: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -200,7 +248,7 @@ function PasswordCard({ adopt }: { adopt: ReturnType<typeof useAuth>['adopt'] })
   const fields = fieldErrors(error);
   return (
     <Card style={{ gap: 12 }}>
-      <Text style={h2}>Password</Text>
+      <Text style={heading(colors)}>Password</Text>
       <Field label="Current password" value={v.currentPassword} onChangeText={(x) => setV((o) => ({ ...o, currentPassword: x }))} secureTextEntry autoComplete="current-password" errors={fields.currentPassword} />
       <Field
         label="New password"
@@ -236,6 +284,8 @@ function PasswordCard({ adopt }: { adopt: ReturnType<typeof useAuth>['adopt'] })
 }
 
 function DataCard({ role, forget }: { role: string; forget: () => Promise<void> }) {
+  const colors = useColors();
+  const s = useUi();
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -243,7 +293,7 @@ function DataCard({ role, forget }: { role: string; forget: () => Promise<void> 
 
   return (
     <Card style={{ gap: 12 }}>
-      <Text style={h2}>Your data</Text>
+      <Text style={heading(colors)}>Your data</Text>
       <Text style={s.body}>Download everything Pods holds about you from your profile on the web.</Text>
       <Button label="Open on the web" variant="secondary" onPress={() => void Linking.openURL(`${SITE_URL}/profile`)} />
       {role !== 'admin' &&

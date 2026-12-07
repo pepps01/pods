@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Lato } from 'next/font/google';
+import { ThemeWatcher } from '@/components/theme-watcher';
+import { themeBootScript } from '@/lib/theme';
 import './globals.css';
 
 const lato = Lato({
@@ -17,12 +19,28 @@ export const metadata: Metadata = {
   description: 'Stories you read like a status. Follow writers, tap through, pay for the ones you love.',
 };
 
-export const viewport: Viewport = { themeColor: '#F5F4F1', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  // Browser chrome follows the system setting (it cannot see an in-app override).
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F5F4F1' },
+    { media: '(prefers-color-scheme: dark)', color: '#121110' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={lato.variable}>
-      <body>{children}</body>
+    // data-theme is set by the boot script before React loads, so the server cannot match it.
+    <html lang="en" className={lato.variable} suppressHydrationWarning>
+      <head>
+        {/* Fixed string from lib/theme.ts; no user input. */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body>
+        {children}
+        <ThemeWatcher />
+      </body>
     </html>
   );
 }

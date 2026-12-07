@@ -112,7 +112,7 @@ export function WithdrawPanel({
                 type="button"
                 onClick={() => void submit()}
                 disabled={busy}
-                className="h-10 rounded-full bg-ember px-5 text-[13px] font-bold text-ink disabled:opacity-60"
+                className="h-10 rounded-full bg-ember px-5 text-[13px] font-bold text-night disabled:opacity-60"
               >
                 {busy ? 'Sending…' : `Confirm ${minor ? formatMoney(minor, currency) : ''}`}
               </button>
@@ -125,7 +125,7 @@ export function WithdrawPanel({
               type="button"
               onClick={() => setConfirming(true)}
               disabled={!!problem}
-              className="h-10 self-start rounded-full bg-ink px-5 text-[13px] font-bold text-white disabled:opacity-40"
+              className="h-10 self-start rounded-full bg-ink px-5 text-[13px] font-bold text-on-ink disabled:opacity-40"
             >
               Withdraw
             </button>
@@ -134,7 +134,7 @@ export function WithdrawPanel({
         </>
       )}
       {message && (
-        <p role="status" className={`text-[13px] font-semibold ${message.ok ? 'text-[#1F6B4F]' : 'text-ember-text'}`}>
+        <p role="status" className={`text-[13px] font-semibold ${message.ok ? 'text-success' : 'text-ember-text'}`}>
           {message.text}
         </p>
       )}

@@ -91,7 +91,7 @@ export function CategoryManager({ items }: { items: AdminCategory[] }) {
             className={`${inputCls} font-mono`}
           />
         </label>
-        <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-on-ink disabled:opacity-60">
           Add category
         </button>
       </form>
@@ -107,7 +107,7 @@ export function CategoryManager({ items }: { items: AdminCategory[] }) {
         <ul>
           {items.map((c) =>
             editing === c.id ? (
-              <li key={c.id} className="border-b border-[#EFEDE9] px-4 py-3 last:border-0">
+              <li key={c.id} className="border-b border-line px-4 py-3 last:border-0">
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -135,7 +135,7 @@ export function CategoryManager({ items }: { items: AdminCategory[] }) {
                     <span className="text-[12px] font-semibold text-muted">Sort</span>
                     <input name="sortOrder" type="number" min={0} defaultValue={c.sortOrder} className={inputCls} />
                   </label>
-                  <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-4 text-sm font-bold text-white">
+                  <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-4 text-sm font-bold text-on-ink">
                     Save
                   </button>
                   <button
@@ -148,7 +148,7 @@ export function CategoryManager({ items }: { items: AdminCategory[] }) {
                 </form>
               </li>
             ) : (
-              <li key={c.id} className="flex items-center gap-3 border-b border-[#EFEDE9] px-4 py-3 last:border-0">
+              <li key={c.id} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
                 <span className="w-8 text-right font-mono text-[12px] text-muted tabular-nums">{c.sortOrder}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-semibold">{c.name}</span>

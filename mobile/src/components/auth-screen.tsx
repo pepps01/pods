@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/theme';
-import { Button, s, Wordmark } from './ui';
+import { useColors } from '@/theme';
+import { Button, useUi, Wordmark } from './ui';
 
 type Mode = 'login' | 'signup';
 
 export function AuthScreen({ mode }: { mode: Mode }) {
+  const colors = useColors();
+  const s = useUi();
   const { login, signup } = useAuth();
   const [values, setValues] = useState({ displayName: '', username: '', email: '', password: '' });
   const [error, setError] = useState<string | null>(null);

@@ -454,7 +454,7 @@ export function Reader({ story, initial, initialFrom, startAt, signedIn, followi
                   <button
                     type="button"
                     onClick={() => setRetry((r) => r + 1)}
-                    className="h-11 rounded-full bg-white px-5 text-[14px] font-bold text-ink"
+                    className="h-11 rounded-full bg-white px-5 text-[14px] font-bold text-night"
                   >
                     Try again
                   </button>
@@ -472,7 +472,7 @@ export function Reader({ story, initial, initialFrom, startAt, signedIn, followi
                   href={seg.linkUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow ugc"
-                  className="flex h-11 items-center rounded-full bg-white px-4 text-[13px] font-bold text-ink no-underline hover:text-ink"
+                  className="flex h-11 items-center rounded-full bg-white px-4 text-[13px] font-bold text-night no-underline hover:text-night"
                 >
                   Open link ↗
                 </a>
@@ -548,7 +548,7 @@ function EndScreen({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onAgain} className="h-11 rounded-full bg-white px-5 text-[14px] font-bold text-ink">
+        <button type="button" onClick={onAgain} className="h-11 rounded-full bg-white px-5 text-[14px] font-bold text-night">
           Read again
         </button>
         <Link
@@ -558,7 +558,7 @@ function EndScreen({
           More stories
         </Link>
         {signedIn && !story.isOwner && (
-          <button type="button" onClick={onTip} className="h-11 rounded-full bg-ember px-5 text-[14px] font-bold text-ink">
+          <button type="button" onClick={onTip} className="h-11 rounded-full bg-ember px-5 text-[14px] font-bold text-night">
             Tip {story.creator.displayName.split(' ')[0]}
           </button>
         )}
@@ -571,7 +571,7 @@ function EndScreen({
           <div className="mt-3 flex gap-2">
             <Link
               href={`/signup?next=${encodeURIComponent(here)}`}
-              className="flex h-11 items-center rounded-full bg-ink px-4 text-[14px] font-bold text-white no-underline hover:text-white"
+              className="flex h-11 items-center rounded-full bg-ink px-4 text-[14px] font-bold text-on-ink no-underline hover:text-on-ink"
             >
               Create account
             </Link>

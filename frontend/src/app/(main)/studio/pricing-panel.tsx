@@ -141,7 +141,7 @@ export function PricingPanel({
         </p>
       )}
       {message && (
-        <p role="status" className={`text-[12px] font-semibold ${message.ok ? 'text-[#2F5D50]' : 'text-ember-text'}`}>
+        <p role="status" className={`text-[12px] font-semibold ${message.ok ? 'text-success' : 'text-ember-text'}`}>
           {message.text}
         </p>
       )}
@@ -149,7 +149,7 @@ export function PricingPanel({
         type="button"
         onClick={() => void submit()}
         disabled={!storyId || !parsed.success || tooMuchFree || !changed || busy}
-        className="h-10 self-start rounded-full bg-ink px-4 text-[13px] font-bold text-white disabled:opacity-40"
+        className="h-10 self-start rounded-full bg-ink px-4 text-[13px] font-bold text-on-ink disabled:opacity-40"
       >
         {busy ? 'Saving…' : 'Save pricing'}
       </button>

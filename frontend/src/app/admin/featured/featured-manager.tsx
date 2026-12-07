@@ -78,7 +78,7 @@ export function FeaturedManager({ items }: { items: AdminFeaturedItem[] }) {
           <span className="text-[12px] font-semibold text-muted">Order</span>
           <input type="number" value={sortOrder} onChange={(e) => setSortOrder(Number(e.target.value) || 0)} className={inputCls} />
         </label>
-        <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-on-ink disabled:opacity-60">
           Feature
         </button>
         {error && (

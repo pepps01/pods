@@ -3,13 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/components/form';
-import { Button, s } from '@/components/ui';
+import { Button, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/theme';
+import { useColors } from '@/theme';
 
 /** Opened from the confirmation email on a phone. */
 export default function VerifyEmail() {
+  const colors = useColors();
+  const s = useUi();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const { user, reload } = useAuth();
   const [state, setState] = useState<{ kind: 'working' } | { kind: 'done' } | { kind: 'failed'; message: string }>(() =>

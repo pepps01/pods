@@ -1,4 +1,5 @@
-/* Pods design tokens for Tailwind v4. Keep in sync with src/index.ts (checked by tokens.test.ts). */
+/* Pods design tokens for Tailwind v4. Keep in sync with src/index.ts (checked by tokens.test.ts).
+   Dark mode: the web app sets data-theme="dark" on <html>; the block at the end swaps the values. */
 @theme {
   --color-ink: #121212;
   --color-night: #0E0D0C;
@@ -13,7 +14,36 @@
   --color-muted: #6B6862;
   --color-body: #3A3835;
   --color-chip: #EDEBE7;
+  --color-on-ink: #FFFFFF;
+  --color-danger: #B8381A;
+  --color-success: #1F6B4F;
+  --color-success-soft: #E3F1EA;
+  --color-warning: #7A5200;
+  --color-warning-soft: #FFF1D6;
 
   --radius-tile: 14px;
   --radius-card: 20px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #F2F0EC;
+  --color-night: #0E0D0C;
+  --color-ember: #FF5A36;
+  --color-ember-text: #FF8466;
+  --color-ember-soft: #3B1D14;
+  --color-ember-deep: #FFB8A3;
+  --color-ground: #121110;
+  --color-surface: #1C1B19;
+  --color-line: #2E2C29;
+  --color-line-strong: #45423D;
+  --color-muted: #A29E97;
+  --color-body: #D9D6D0;
+  --color-chip: #2A2825;
+  --color-on-ink: #121212;
+  --color-danger: #C2401F;
+  --color-success: #7FD8AE;
+  --color-success-soft: #15301F;
+  --color-warning: #F2C46B;
+  --color-warning-soft: #3A2C0E;
 }

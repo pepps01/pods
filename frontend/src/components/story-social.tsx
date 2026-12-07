@@ -175,7 +175,7 @@ export function StoryActions({
         </button>
       )}
       {note && (
-        <p role="status" className="absolute bottom-full right-0 mb-2 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-ink">
+        <p role="status" className="absolute bottom-full right-0 mb-2 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-night">
           {note}
         </p>
       )}
@@ -442,7 +442,7 @@ export function CommentsSheet({
             <button
               type="submit"
               disabled={busy || !body.trim()}
-              className="h-11 rounded-full bg-ink px-4 text-[14px] font-bold text-white disabled:opacity-40"
+              className="h-11 rounded-full bg-ink px-4 text-[14px] font-bold text-on-ink disabled:opacity-40"
             >
               {busy ? 'Sending' : 'Send'}
             </button>
@@ -487,7 +487,7 @@ export function ReportSheet({ target, id, label, onClose }: { target: ReportTarg
         <div className="flex flex-col gap-3 px-5 py-6">
           <p className="text-[16px] font-bold">Thanks for telling us</p>
           <p className="text-[14px] text-body">Our moderators will look at it. You will not be named to the writer.</p>
-          <button type="button" onClick={onClose} className="h-11 self-start rounded-full bg-ink px-5 text-[14px] font-bold text-white">
+          <button type="button" onClick={onClose} className="h-11 self-start rounded-full bg-ink px-5 text-[14px] font-bold text-on-ink">
             Done
           </button>
         </div>
@@ -520,7 +520,7 @@ export function ReportSheet({ target, id, label, onClose }: { target: ReportTarg
           <button
             type="submit"
             disabled={!reason || state === 'busy'}
-            className="h-11 self-start rounded-full bg-ink px-5 text-[14px] font-bold text-white disabled:opacity-40"
+            className="h-11 self-start rounded-full bg-ink px-5 text-[14px] font-bold text-on-ink disabled:opacity-40"
           >
             {state === 'busy' ? 'Sending' : 'Send report'}
           </button>
@@ -585,14 +585,14 @@ export function Paywall({
           type="button"
           onClick={() => void unlock()}
           disabled={busy}
-          className="h-12 rounded-full bg-ember px-6 text-[15px] font-bold text-ink disabled:opacity-60"
+          className="h-12 rounded-full bg-ember px-6 text-[15px] font-bold text-night disabled:opacity-60"
         >
           {busy ? 'Opening checkout…' : `Unlock for ${price}`}
         </button>
       ) : (
         <Link
           href={`/login?next=${encodeURIComponent(pathname)}`}
-          className="flex h-12 items-center rounded-full bg-ember px-6 text-[15px] font-bold text-ink no-underline hover:text-ink"
+          className="flex h-12 items-center rounded-full bg-ember px-6 text-[15px] font-bold text-night no-underline hover:text-night"
         >
           Sign in to unlock for {price}
         </Link>
@@ -639,7 +639,7 @@ export function TipSheet({ creatorId, creatorName, storyId, onClose }: { creator
                   setCustom('');
                 }}
                 className={`h-11 rounded-full border px-5 text-[15px] font-bold ${
-                  !custom && amount === m ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink'
+                  !custom && amount === m ? 'border-ink bg-ink text-on-ink' : 'border-line bg-surface text-ink'
                 }`}
               >
                 {formatMoney(m)}
@@ -680,7 +680,7 @@ export function TipSheet({ creatorId, creatorName, storyId, onClose }: { creator
         <button
           type="submit"
           disabled={!valid || busy}
-          className="h-12 self-start rounded-full bg-ink px-6 text-[15px] font-bold text-white disabled:opacity-40"
+          className="h-12 self-start rounded-full bg-ink px-6 text-[15px] font-bold text-on-ink disabled:opacity-40"
         >
           {busy ? 'Opening checkout…' : valid && chosen ? `Send ${formatMoney(chosen)}` : 'Send tip'}
         </button>

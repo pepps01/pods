@@ -3,20 +3,20 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, s } from '@/components/ui';
+import { Button, Card, useUi } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts, radius } from '@/theme';
+import { fonts, type Palette, radius, useColors } from '@/theme';
 
-const STATUS: Record<StoryStatus, { label: string; bg: string; fg: string }> = {
+const statusLook = (colors: Palette): Record<StoryStatus, { label: string; bg: string; fg: string }> => ({
   draft: { label: 'Draft', bg: colors.chip, fg: colors.body },
-  scheduled: { label: 'Scheduled', bg: '#FFF1D6', fg: '#7A5200' },
-  published: { label: 'Published', bg: '#E3F1EA', fg: '#1F6B4F' },
+  scheduled: { label: 'Scheduled', bg: colors.warningSoft, fg: colors.warning },
+  published: { label: 'Published', bg: colors.successSoft, fg: colors.success },
   hidden: { label: 'Hidden', bg: colors.emberSoft, fg: colors.emberDeep },
-};
+});
 
 function StatusPill({ status }: { status: StoryStatus }) {
-  const st = STATUS[status];
+  const st = statusLook(useColors())[status];
   return (
     <View style={{ backgroundColor: st.bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: st.fg }}>{st.label}</Text>
@@ -33,6 +33,8 @@ const when = (s: StudioStory) => {
 
 /** Create tab: the writer's stories (Studio) and the way into the editor. */
 export default function Create() {
+  const colors = useColors();
+  const s = useUi();
   const { user, loading } = useAuth();
   const [items, setItems] = useState<StudioStory[] | null>(null);
   const [error, setError] = useState<string | null>(null);

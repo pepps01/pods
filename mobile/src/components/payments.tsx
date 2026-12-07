@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/lib/api';
-import { colors, fonts } from '@/theme';
+import { fonts, nightColors, type Palette, useColors, useStyles } from '@/theme';
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof ApiError ? (e.fields ? Object.values(e.fields).flat().join(' ') : e.message) : fallback;
@@ -48,6 +48,8 @@ export function Paywall({
   writer: string;
   signedIn: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const price = formatMoney(priceMinor, currency);
@@ -102,6 +104,8 @@ export function TipModal({
   storyId?: string;
   onClose: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   const [amount, setAmount] = useState<string>(TIP_PRESETS_MINOR[1]);
   const [custom, setCustom] = useState('');
   const [message, setMessage] = useState('');
@@ -204,13 +208,14 @@ export function TipModal({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   paywall: { alignItems: 'center', gap: 16 },
   lock: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  payTitle: { fontFamily: fonts.black, fontSize: 22, color: colors.surface },
+  payTitle: { fontFamily: fonts.black, fontSize: 22, color: nightColors.surface },
   payBody: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.7)', textAlign: 'center', marginTop: 4 },
   unlock: { height: 48, borderRadius: 24, paddingHorizontal: 24, backgroundColor: colors.ember, alignItems: 'center', justifyContent: 'center' },
-  unlockText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  unlockText: { fontFamily: fonts.bold, fontSize: 15, color: nightColors.ink },
   payNote: { fontFamily: fonts.regular, fontSize: 12, color: 'rgba(255,255,255,0.6)', textAlign: 'center' },
   sheetHeader: {
     flexDirection: 'row',

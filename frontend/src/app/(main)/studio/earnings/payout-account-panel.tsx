@@ -127,7 +127,7 @@ export function PayoutAccountPanel({ account }: { account: PayoutAccount | null 
                   type="button"
                   onClick={() => void save()}
                   disabled={busy}
-                  className="h-10 rounded-full bg-ink px-5 text-[13px] font-bold text-white disabled:opacity-60"
+                  className="h-10 rounded-full bg-ink px-5 text-[13px] font-bold text-on-ink disabled:opacity-60"
                 >
                   {busy ? 'Saving…' : 'Yes, use this account'}
                 </button>
@@ -141,7 +141,7 @@ export function PayoutAccountPanel({ account }: { account: PayoutAccount | null 
               <button
                 type="submit"
                 disabled={busy || !bankCode || !validNumber}
-                className="h-10 rounded-full bg-ink px-5 text-[13px] font-bold text-white disabled:opacity-40"
+                className="h-10 rounded-full bg-ink px-5 text-[13px] font-bold text-on-ink disabled:opacity-40"
               >
                 {busy ? 'Checking…' : 'Check account'}
               </button>

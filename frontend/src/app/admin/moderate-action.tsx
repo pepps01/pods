@@ -43,7 +43,7 @@ export function ModerateAction({ targetType, targetId, action }: { targetType: R
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`h-9 rounded-full px-4 text-[13px] font-bold ${c.danger ? 'bg-ember-text text-white' : 'border border-line-strong bg-surface text-ink'}`}
+        className={`h-9 rounded-full px-4 text-[13px] font-bold ${c.danger ? 'bg-danger text-white' : 'border border-line-strong bg-surface text-ink'}`}
       >
         {c.label}
       </button>
@@ -75,7 +75,7 @@ export function ModerateAction({ targetType, targetId, action }: { targetType: R
         <button
           type="submit"
           disabled={busy || reason.trim().length < 3}
-          className={`h-9 rounded-full px-4 text-[13px] font-bold disabled:opacity-50 ${c.danger ? 'bg-ember-text text-white' : 'bg-ink text-white'}`}
+          className={`h-9 rounded-full px-4 text-[13px] font-bold disabled:opacity-50 ${c.danger ? 'bg-danger text-white' : 'bg-ink text-on-ink'}`}
         >
           {busy ? 'Saving' : c.label}
         </button>

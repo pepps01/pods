@@ -1,10 +1,12 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { ExploreIcon, HomeIcon, LibraryIcon, PlusIcon, ProfileIcon } from '@/components/icons';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, useColors, useStyles } from '@/theme';
 
 /** Bottom tab bar from the Home artboard: Home, Explore, Create (ink tile), Library, Profile. */
 export default function TabsLayout() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   return (
     <Tabs
       screenOptions={{
@@ -40,7 +42,8 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   create: {
     width: 56,
     height: 40,

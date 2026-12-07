@@ -34,7 +34,7 @@ export default async function LibraryPage({
             href={`/library?tab=${t.key}`}
             aria-current={t.key === tab ? 'page' : undefined}
             className={`flex h-10 items-center rounded-full border px-[18px] text-sm font-semibold no-underline ${
-              t.key === tab ? 'border-ink bg-ink text-white hover:text-white' : 'border-line bg-surface text-ink'
+              t.key === tab ? 'border-ink bg-ink text-on-ink hover:text-on-ink' : 'border-line bg-surface text-ink'
             }`}
           >
             {t.label}

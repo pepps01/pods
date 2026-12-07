@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-dvh flex-col bg-ground lg:flex-row">
-      <aside className="flex shrink-0 flex-col gap-5 bg-ink px-3.5 py-5 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-[232px]">
+      <aside className="flex shrink-0 flex-col gap-5 bg-night px-3.5 py-5 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-[232px]">
         <Link href="/admin" className="flex items-baseline gap-2 px-2.5 text-white no-underline hover:text-white">
           <span className="text-[26px] font-black tracking-[-0.03em]">
             pods<span className="text-ember">.</span>

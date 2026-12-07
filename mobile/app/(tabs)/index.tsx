@@ -5,10 +5,10 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimen
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BellIcon, PlusIcon, SearchIcon } from '@/components/icons';
 import { StoryCard } from '@/components/story-card';
-import { Button, Card, s, Wordmark } from '@/components/ui';
+import { Button, Card, useUi, Wordmark } from '@/components/ui';
 import { api, API_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { fonts, type Palette, useColors, useStyles } from '@/theme';
 
 const FEEDS = [
   { key: 'following', label: 'Following' },
@@ -26,6 +26,9 @@ const EMPTY: Record<Feed, string> = {
 };
 
 export default function Home() {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
+  const s = useUi();
   const { user } = useAuth();
   const { width } = useWindowDimensions();
   const [health, setHealth] = useState<HealthResponse | null | undefined>(undefined);
@@ -235,7 +238,7 @@ export default function Home() {
           {health === undefined ? (
             <Text style={s.muted}>Checking…</Text>
           ) : health ? (
-            <Text style={[s.muted, { color: health.status === 'ok' ? '#1F6B4F' : colors.emberText }]}>
+            <Text style={[s.muted, { color: health.status === 'ok' ? colors.success : colors.emberText }]}>
               {health.status === 'ok' ? 'All systems up' : 'Degraded'} · {health.version}
             </Text>
           ) : (
@@ -247,7 +250,8 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   content: { padding: 16, gap: 18, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -271,7 +275,7 @@ const styles = StyleSheet.create({
     borderRadius: 31,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#B9B5AE',
+    borderColor: colors.lineStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },

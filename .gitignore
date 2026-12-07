@@ -8,3 +8,7 @@ coverage/
 .env.*
 !.env.example
 .expo/
+
+# Firebase app config for Android push (per environment; on EAS use the GOOGLE_SERVICES_JSON file variable)
+mobile/google-services.json
+mobile/GoogleService-Info.plist

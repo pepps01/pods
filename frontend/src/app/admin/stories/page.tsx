@@ -50,7 +50,7 @@ export default async function AdminStoriesPage({ searchParams }: { searchParams:
             <option value="hidden">Hidden</option>
           </select>
         </label>
-        <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-white">
+        <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-bold text-on-ink">
           Search
         </button>
       </form>
@@ -73,7 +73,7 @@ export default async function AdminStoriesPage({ searchParams }: { searchParams:
               </thead>
               <tbody>
                 {page.items.map((s) => (
-                  <tr key={s.id} className="border-b border-[#EFEDE9] last:border-0">
+                  <tr key={s.id} className="border-b border-line last:border-0">
                     <td className="px-5 py-3">
                       <span className="flex items-center gap-3">
                         <span aria-hidden="true" className="h-9 w-7 shrink-0 rounded-md" style={{ background: s.coverColor }} />

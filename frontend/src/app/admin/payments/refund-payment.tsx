@@ -51,7 +51,7 @@ export function RefundPayment({ id, amountMinor, currency }: { id: string; amoun
           type="button"
           onClick={() => void refund()}
           disabled={busy || reason.trim().length < 3}
-          className="h-9 rounded-full bg-ink px-3 text-[12px] font-bold text-white disabled:opacity-60"
+          className="h-9 rounded-full bg-ink px-3 text-[12px] font-bold text-on-ink disabled:opacity-60"
         >
           {busy ? 'Refunding…' : `Refund ${formatMoney(amountMinor, currency)}`}
         </button>

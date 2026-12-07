@@ -28,7 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookmarkIcon, CommentIcon, FlagIcon, HeartIcon, ShareIcon } from '@/components/icons';
 import { api } from '@/lib/api';
 import { compactCount, timeAgo } from '@/lib/format';
-import { colors, fonts } from '@/theme';
+import { fonts, nightColors, type Palette, useColors, useStyles } from '@/theme';
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof ApiError ? (e.fields ? Object.values(e.fields).flat().join(' ') : e.message) : fallback;
@@ -70,6 +70,8 @@ export function StoryActions({
   setEngagement: (e: Engagement) => void;
   open: (s: Sheet) => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   const needAccount = () => router.push('/login');
 
   const toggleLike = async () => {
@@ -102,7 +104,7 @@ export function StoryActions({
 
   const share = () => void Share.share({ message: `${title || 'A story on Pods'} ${shareUrl}`, url: shareUrl }).catch(() => undefined);
 
-  const white = colors.surface;
+  const white = nightColors.surface; // the action bar sits on the reader's night surface
   return (
     <View style={styles.actions}>
       <ActionButton label={engagement?.liked ? 'Unlike' : 'Like'} selected={!!engagement?.liked} onPress={() => void toggleLike()}>
@@ -129,6 +131,7 @@ export function StoryActions({
 }
 
 function ActionButton({ label, selected, onPress, children }: { label: string; selected?: boolean; onPress: () => void; children: React.ReactNode }) {
+  const styles = useStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -144,6 +147,8 @@ function ActionButton({ label, selected, onPress, children }: { label: string; s
 }
 
 function SheetHeader({ title, onClose }: { title: string; onClose: () => void }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.sheetHeader}>
       <Text style={styles.sheetTitle} accessibilityRole="header">
@@ -167,6 +172,8 @@ export function CommentsModal({
   onClose: () => void;
   onCountChange: (delta: number) => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   const [items, setItems] = useState<Comment[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -360,6 +367,7 @@ export function CommentsModal({
 }
 
 function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
+  const colors = useColors();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ paddingVertical: 4 }}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.muted }}>{label}</Text>
@@ -368,6 +376,8 @@ function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 export function ReportModal({ target, id, label, onClose }: { target: ReportTarget; id: string; label: string; onClose: () => void }) {
+  const colors = useColors();
+  const styles = useStyles(makeStyles);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -441,10 +451,11 @@ export function ReportModal({ target, id, label, onClose }: { target: ReportTarg
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center' },
   action: { minWidth: 44, height: 44, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
-  count: { fontFamily: fonts.bold, fontSize: 13, color: colors.surface },
+  count: { fontFamily: fonts.bold, fontSize: 13, color: nightColors.surface },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',

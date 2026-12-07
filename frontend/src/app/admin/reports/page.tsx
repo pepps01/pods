@@ -56,7 +56,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
             href={s.key === 'open' ? '/admin/reports' : `/admin/reports?status=${s.key}`}
             aria-current={s.key === status ? 'page' : undefined}
             className={`flex h-9 items-center rounded-full border px-4 text-sm font-semibold no-underline ${
-              s.key === status ? 'border-ink bg-ink text-white hover:text-white' : 'border-line bg-surface text-ink'
+              s.key === status ? 'border-ink bg-ink text-on-ink hover:text-on-ink' : 'border-line bg-surface text-ink'
             }`}
           >
             {s.label}
