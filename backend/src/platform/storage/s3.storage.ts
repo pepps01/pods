@@ -16,6 +16,11 @@ export class S3Storage implements StoragePort {
       region: env.S3_REGION,
       endpoint: env.S3_ENDPOINT,
       forcePathStyle: env.S3_FORCE_PATH_STYLE,
+      // Presigned PUTs are signed before the file exists. The SDK default would sign a CRC32 of an
+      // empty body into the URL and storage would reject every real upload, so only add checksums
+      // when an operation requires them.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       // In AWS the ECS task role provides credentials, so keys are only set locally.
       credentials:
         env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY
