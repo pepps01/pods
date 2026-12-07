@@ -42,6 +42,12 @@ export const EnvSchema = z.object({
   PUSH_DRIVER: z.enum(['log', 'expo']).default('log'),
   EXPO_ACCESS_TOKEN: z.string().optional(),
 
+  /**
+   * Multiplies every rate limit. Raise it only on test stacks where one IP signs up many
+   * accounts (the e2e suite). Must be 1 in production.
+   */
+  RATE_LIMIT_MULTIPLIER: z.coerce.number().int().min(1).max(1000).default(1),
+
   /** `fake` completes payments on a local test page; never allowed in production. */
   PAYMENT_PROVIDER: z.enum(['fake', 'paystack']).default('fake'),
   PAYSTACK_SECRET_KEY: z.string().optional(),
@@ -56,6 +62,7 @@ export type Env = z.infer<typeof EnvSchema>;
 
 const checks = (e: Env): string[] => [
   ...(e.NODE_ENV === 'production' && e.PAYMENT_PROVIDER === 'fake' ? ['PAYMENT_PROVIDER: the fake provider is for development only'] : []),
+  ...(e.NODE_ENV === 'production' && e.RATE_LIMIT_MULTIPLIER !== 1 ? ['RATE_LIMIT_MULTIPLIER: must be 1 in production'] : []),
   ...(e.PAYMENT_PROVIDER === 'paystack' && !e.PAYSTACK_SECRET_KEY ? ['PAYSTACK_SECRET_KEY: required when PAYMENT_PROVIDER=paystack'] : []),
 ];
 

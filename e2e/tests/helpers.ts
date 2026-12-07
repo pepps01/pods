@@ -10,7 +10,7 @@ export function person(tag: string) {
 
 export async function signUp(page: Page, p: ReturnType<typeof person>) {
   await page.goto('/signup');
-  await page.getByLabel('Name').fill(p.name);
+  await page.getByLabel('Name', { exact: true }).fill(p.name);
   await page.getByLabel('Username').fill(p.username);
   await page.getByLabel('Email').fill(p.email);
   await page.getByLabel('Password').fill(p.password);
@@ -52,6 +52,6 @@ export async function writeAndPublish(page: Page, title: string, text: string) {
   await expect(page.getByRole('button', { name: 'Copy share link' })).toBeVisible();
 }
 
-/** A paragraph long enough that the segmenter keeps it as its own segment. */
+/** A paragraph sized so the segmenter gives it exactly one segment (about 130 characters; target is 220). */
 export const para = (first: string) =>
-  `${first} ${'The street was quiet and the lamps hummed while the water kept rising slowly over the old stones. '.repeat(4).trim()}`;
+  `${first} ${'The street was quiet and the lamps hummed while the water kept rising slowly over the old stones. '.trim()}`;

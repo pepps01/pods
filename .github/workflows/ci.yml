@@ -46,6 +46,7 @@ jobs:
       JWT_SECRET: ci-only-secret-ci-only-secret-0000000
       PAYMENT_PROVIDER: fake
       EARNINGS_PENDING_DAYS: '0'
+      RATE_LIMIT_MULTIPLIER: '20' # the suite signs up many accounts from one IP
       WEB_ORIGIN: http://localhost:3000
       API_URL: http://localhost:4000/api/v1
     steps:

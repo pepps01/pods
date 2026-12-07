@@ -502,7 +502,7 @@ export function Reader({ story, initial, initialFrom, startAt, signedIn, followi
         {sheet?.kind === 'report' && <ReportSheet target={sheet.target} id={sheet.id} label={sheet.label} onClose={() => setSheet(null)} />}
 
         {/* Phone keyboard and screen-reader access; desktop shows the arrows outside. */}
-        <div className="sr-only">
+        <div className="sr-only md:hidden">
           <button type="button" onClick={prev} disabled={index === 0}>
             Previous segment
           </button>

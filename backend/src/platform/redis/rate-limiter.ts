@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { ENV, type Env } from '../config/config.module';
 import { AppError } from '../http/app-error';
 import { REDIS, type Redis } from './redis.token';
 
@@ -11,7 +12,11 @@ export class RateLimitedError extends AppError {
 /** Fixed-window counter in Redis. Fails open if Redis is down so sign-in keeps working. */
 @Injectable()
 export class RateLimiter {
-  constructor(@Inject(REDIS) private readonly redis: Redis) {}
+  private readonly multiplier: number;
+
+  constructor(@Inject(REDIS) private readonly redis: Redis, @Inject(ENV) env: Env) {
+    this.multiplier = env.RATE_LIMIT_MULTIPLIER;
+  }
 
   async consume(key: string, limit: number, windowSeconds: number, message?: string): Promise<void> {
     let count: number;
@@ -22,6 +27,6 @@ export class RateLimiter {
     } catch {
       return;
     }
-    if (count > limit) throw new RateLimitedError(message);
+    if (count > limit * this.multiplier) throw new RateLimitedError(message);
   }
 }
