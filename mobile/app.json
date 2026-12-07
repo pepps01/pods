@@ -7,9 +7,72 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F4F1",
-    "ios": { "bundleIdentifier": "ng.pods.app", "supportsTablet": false },
-    "android": { "package": "ng.pods.app", "edgeToEdgeEnabled": true },
-    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
-    "experiments": { "typedRoutes": true }
+    "ios": {
+      "bundleIdentifier": "ng.pods.app",
+      "supportsTablet": false,
+      "associatedDomains": [
+        "applinks:pods.ng",
+        "applinks:www.pods.ng"
+      ],
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Pods uses your photos for your profile picture and story images you choose."
+      }
+    },
+    "android": {
+      "package": "ng.pods.app",
+      "edgeToEdgeEnabled": true,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "pods.ng",
+              "pathPrefix": "/s/"
+            },
+            {
+              "scheme": "https",
+              "host": "pods.ng",
+              "pathPrefix": "/u/"
+            },
+            {
+              "scheme": "https",
+              "host": "pods.ng",
+              "pathPrefix": "/verify-email"
+            },
+            {
+              "scheme": "https",
+              "host": "pods.ng",
+              "pathPrefix": "/reset-password"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#FF5A36"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pods uses your photos for your profile picture and story images you choose."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

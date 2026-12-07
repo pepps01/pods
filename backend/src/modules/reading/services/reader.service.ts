@@ -10,6 +10,7 @@ import { canReadStory } from '../../stories/services/story-access';
 import type { ReadingRecord } from '../models/reading.model';
 import { READING_REPOSITORY, type ReadingRepository } from '../repositories/reading.repository';
 import { EntitlementsService } from '../../payments/services/entitlements.service';
+import { MediaService } from '../../media/services/media.service';
 import { ENGAGEMENT_REPOSITORY, type EngagementRepository } from '../../social/repositories/engagement.repository';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,6 +80,7 @@ export class ReaderService {
     @Inject(READING_REPOSITORY) private readonly reading: ReadingRepository,
     @Inject(ENGAGEMENT_REPOSITORY) private readonly engagement: EngagementRepository,
     private readonly entitlements: EntitlementsService,
+    private readonly media: MediaService,
   ) {}
 
   private canRead(actor: Actor | null, s: Story) {
@@ -116,9 +118,16 @@ export class ReaderService {
     // Text past the paywall is only sent to readers who may read it (PRD §8).
     const free = this.entitlements.freeSegments({ ...story, segmentCount: all.length });
     const open = free >= all.length || (await this.entitlements.unlocked(actor, story));
-    const items = all
-      .slice(from, from + limit)
-      .map((s): WindowItem => (open || s.position < free ? { ...s, locked: false } : { id: s.id, position: s.position, locked: true }));
+    const page = all.slice(from, from + limit);
+    const visible = (s: Segment) => open || s.position < free;
+    // Images are signed only for segments the reader may see.
+    const urls = await this.media.signedUrls(page.filter(visible).map((s) => s.mediaId));
+    const items = page.map(
+      (s): WindowItem =>
+        visible(s)
+          ? { ...s, imageUrl: s.mediaId ? (urls.get(s.mediaId) ?? null) : null, locked: false }
+          : { id: s.id, position: s.position, locked: true },
+    );
     const next = from + items.length;
     return { items, total: all.length, nextFrom: next < all.length ? next : null };
   }

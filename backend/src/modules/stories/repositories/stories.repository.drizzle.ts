@@ -65,6 +65,7 @@ export class DrizzleStoriesRepository implements StoriesRepository {
       title: r.title,
       slug: r.slug,
       coverColor: r.coverColor,
+      coverMediaId: r.coverMediaId,
       status: r.status,
       category: catBy.get(r.id) ?? null,
       tags: tagsBy.get(r.id) ?? [],

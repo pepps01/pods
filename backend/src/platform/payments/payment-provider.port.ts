@@ -68,6 +68,8 @@ export interface PaymentProvider {
   /** Sends money. Safe to repeat: the provider refuses a second transfer with the same reference. */
   initTransfer(input: TransferInit): Promise<ProviderTransfer>;
   fetchTransfer(reference: string): Promise<ProviderTransfer | null>;
+  /** Gives a charge back to the payer, in full. The provider may finish it later. */
+  refund(reference: string, amountMinor: bigint): Promise<{ status: 'pending' | 'processed' }>;
 }
 
 export class PaymentProviderError extends Error {}

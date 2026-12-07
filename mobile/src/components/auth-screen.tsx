@@ -86,6 +86,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             onPress={submit}
             disabled={busy}
           />
+          {mode === 'login' && (
+            <Button label="Forgot password?" variant="secondary" onPress={() => router.push('/forgot-password')} />
+          )}
           <Button
             label={mode === 'login' ? 'New here? Create an account' : 'Have an account? Sign in'}
             variant="secondary"

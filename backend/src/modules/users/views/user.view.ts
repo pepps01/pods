@@ -11,6 +11,8 @@ export const toMeView = (u: User): MeResponse =>
     username: u.profile.username,
     displayName: u.profile.displayName,
     bio: u.profile.bio,
+    avatarMediaId: u.profile.avatarMediaId,
+    interests: u.profile.interests,
     createdAt: u.createdAt.toISOString(),
   });
 

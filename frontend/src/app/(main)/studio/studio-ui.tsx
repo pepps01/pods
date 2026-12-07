@@ -23,12 +23,9 @@ export function CreatorGate() {
           Studio is where creators write and publish stories. Your account is a reader account, so writing is
           switched off.
         </p>
-        <p>
-          For now an admin can switch on creator mode for you (Admin → Users → Role → Creator). A &ldquo;Become a
-          creator&rdquo; button is coming with the rest of accounts &amp; profiles. Sign in again after the change.
-        </p>
-        <Link href="/" className="self-start text-sm font-bold text-ember-text">
-          Back to Home
+        <p>Switch on creator mode from your profile. You need to confirm your email first.</p>
+        <Link href="/profile" className="self-start text-sm font-bold text-ember-text">
+          Become a creator
         </Link>
       </section>
     </main>

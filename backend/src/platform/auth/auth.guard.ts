@@ -57,7 +57,7 @@ export class AuthGuard implements CanActivate {
 
     const verified = await this.tokens.verifyAccess(raw);
     if (!verified) throw new UnauthorizedError('Your session has expired');
-    if (await this.revocations.isRevoked(verified.id, verified.iat)) {
+    if (await this.revocations.isRevoked(verified.id, verified.issuedAtMs)) {
       throw new UnauthorizedError('Your session has expired');
     }
 

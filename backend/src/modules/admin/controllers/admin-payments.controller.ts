@@ -1,7 +1,9 @@
-import { Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   AdminPaymentQuery,
   AdminWithdrawalQuery,
+  RefundRequest,
+  RefundResult,
   type AdminPaymentList,
   type AdminWithdrawalList,
   type PaymentsOverview,
@@ -35,6 +37,17 @@ export class AdminPaymentsController {
   @Get('payments')
   async payments(@Query(new ZodPipe(AdminPaymentQuery)) q: AdminPaymentQuery): Promise<AdminPaymentList> {
     return toAdminPaymentListView(await this.admin.payments(q, q.cursor, q.limit));
+  }
+
+  @Post('payments/:id/refund')
+  @HttpCode(200)
+  async refund(
+    @CurrentActor() actor: Actor,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodPipe(RefundRequest)) body: RefundRequest,
+  ): Promise<RefundResult> {
+    const r = await this.admin.refundPayment(actor, id, body.reason);
+    return RefundResult.parse({ paymentId: r.payment.id, status: 'refunded', creatorShareMinor: r.creatorShareMinor.toString(), providerStatus: r.providerStatus });
   }
 
   @Get('withdrawals')

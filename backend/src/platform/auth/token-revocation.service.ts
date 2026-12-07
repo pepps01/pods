@@ -18,14 +18,20 @@ export class TokenRevocationService {
     return `auth:invalid-before:${userId}`;
   }
 
+  /** Stored in milliseconds (values from before were seconds; see isRevoked). */
   async revokeAccessTokens(userId: string): Promise<void> {
-    const nowSec = Math.floor(Date.now() / 1000);
-    await this.redis.set(this.key(userId), String(nowSec), 'EX', this.env.ACCESS_TOKEN_TTL_SECONDS + 60);
+    await this.redis.set(this.key(userId), String(Date.now()), 'EX', this.env.ACCESS_TOKEN_TTL_SECONDS + 60);
   }
 
-  async isRevoked(userId: string, issuedAtSec: number): Promise<boolean> {
+  /**
+   * Revoked if issued at or before the revocation. Compared in milliseconds, so the new session
+   * that password changes and creator mode start right after revoking stays valid.
+   */
+  async isRevoked(userId: string, issuedAtMs: number): Promise<boolean> {
     const v = await this.redis.get(this.key(userId));
-    // `<=`: a token issued in the same second as the revocation is treated as revoked.
-    return v !== null && issuedAtSec <= Number(v);
+    if (v === null) return false;
+    const raw = Number(v);
+    const revokedAtMs = raw < 1e12 ? raw * 1000 + 999 : raw; // old entries were whole seconds
+    return issuedAtMs <= revokedAtMs;
   }
 }

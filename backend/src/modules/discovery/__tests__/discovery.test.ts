@@ -24,6 +24,7 @@ const profile = (id: string, role: ProfileRecord['role'], storyCount: number): P
   storyCount,
   role,
   createdAt: new Date(),
+  avatarMediaId: null,
 });
 
 describe('SocialService', () => {

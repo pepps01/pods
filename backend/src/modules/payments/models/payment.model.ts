@@ -198,6 +198,21 @@ export const withdrawalReversalLines = (creatorId: string, amount: bigint): Ledg
   { owner: creator(creatorId), direction: 'credit', amountMinor: amount, bucket: 'available' },
 ];
 
+/**
+ * A refund reverses a sale: the creator and platform give back their shares and the platform
+ * also absorbs the provider fee, so the payer gets the full amount back. The creator's share
+ * must be in their available balance (pending shares are released first, in the same transaction).
+ */
+export function refundLines(creatorId: string, creatorShare: bigint, platformShare: bigint, providerFee: bigint): LedgerLine[] {
+  const gross = creatorShare + platformShare + providerFee;
+  const lines: LedgerLine[] = [
+    { owner: creator(creatorId), direction: 'debit', amountMinor: creatorShare, bucket: 'available' },
+    { owner: PLATFORM, direction: 'debit', amountMinor: platformShare + providerFee, bucket: 'available' },
+    { owner: CLEARING, direction: 'credit', amountMinor: gross, bucket: 'available' },
+  ];
+  return lines.filter((l) => l.amountMinor > 0n);
+}
+
 /** Retry backoff for a transfer the provider did not accept: 2, 4, 8, 16 minutes, then wait for an admin. */
 export const MAX_SEND_ATTEMPTS = 5;
 export function nextAttempt(attempts: number, now: Date): Date | null {
@@ -251,7 +266,7 @@ type StoryRef = { id: string; slug: string | null; title: string };
 
 export interface StatementLine {
   id: string;
-  type: 'sale' | 'tip' | 'withdrawal' | 'withdrawal_returned';
+  type: 'sale' | 'tip' | 'withdrawal' | 'withdrawal_returned' | 'refund';
   amountMinor: bigint;
   direction: 'in' | 'out';
   currency: string;

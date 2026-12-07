@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { FollowButton } from '@/components/follow-button';
 import { storyHref } from '@/components/story-card';
+import { track } from '@/lib/analytics';
 import { browserApi } from '@/lib/browser-api';
 import { CommentsSheet, Paywall, ReportSheet, StoryActions, TipSheet, useEngagement, type Sheet } from '@/components/story-social';
 
@@ -242,6 +243,25 @@ export function Reader({ story, initial, initialFrom, startAt, signedIn, followi
     };
   }, [signedIn]);
 
+  // ── Reader events for the writer's stats (each once per screen per visit) ──
+  const tracked = useRef(new Set<string>());
+  const once = (key: string, fire: () => void) => {
+    if (tracked.current.has(key)) return;
+    tracked.current.add(key);
+    fire();
+  };
+  useEffect(() => {
+    if (story.isOwner) return;
+    once('open', () => track({ event: 'story_open', storyId: story.id }));
+  });
+  const segLocked = seg?.locked;
+  useEffect(() => {
+    if (story.isOwner) return;
+    if (atEnd && total > 0) once('complete', () => track({ event: 'story_complete', storyId: story.id }));
+    else if (segLocked === true) once('paywall', () => track({ event: 'paywall_view', storyId: story.id }));
+    else if (segLocked === false) once(`seg:${index}`, () => track({ event: 'segment_view', storyId: story.id, segmentPosition: index }));
+  }, [index, atEnd, segLocked, story.id, story.isOwner, total]);
+
   // ── Keyboard: arrows move, space pauses, Escape closes ──
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -418,13 +438,16 @@ export function Reader({ story, initial, initialFrom, startAt, signedIn, followi
                   signedIn={signedIn}
                 />
               ) : seg ? (
-                <p
-                  key={seg.id}
-                  aria-live="polite"
-                  className={`whitespace-pre-wrap text-[24px] leading-[36px] ${reducedMotion ? '' : 'animate-[podsIn_180ms_ease-out]'}`}
-                >
-                  {seg.body}
-                </p>
+                <div key={seg.id} className={`flex flex-col gap-4 ${reducedMotion ? '' : 'animate-[podsIn_180ms_ease-out]'}`}>
+                  {seg.imageUrl && (
+                    // Signed, short-lived link to private storage; next/image would cache it past expiry.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={seg.imageUrl} alt="" className="max-h-[45dvh] w-full rounded-tile object-contain" draggable={false} />
+                  )}
+                  <p aria-live="polite" className="whitespace-pre-wrap text-[24px] leading-[36px]">
+                    {seg.body}
+                  </p>
+                </div>
               ) : loadError ? (
                 <div className="flex flex-col items-center gap-3 text-center">
                   <p className="text-[16px]">This part of the story did not load.</p>

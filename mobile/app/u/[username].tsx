@@ -1,4 +1,5 @@
 import type { PublicProfile, StoryCard as Card } from '@pods/contracts';
+import { Avatar } from '@/components/avatar';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -63,21 +64,8 @@ export default function ProfileScreen() {
         ) : (
           <>
             <View style={{ alignItems: 'center', gap: 8 }}>
-              <View
-                style={{
-                  width: 84,
-                  height: 84,
-                  borderRadius: 42,
-                  backgroundColor: '#2F5D50',
-                  borderWidth: 3,
-                  borderColor: colors.ember,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontFamily: fonts.black, fontSize: 30, color: colors.surface }}>
-                  {profile.displayName.slice(0, 1).toUpperCase()}
-                </Text>
+              <View style={{ borderWidth: 3, borderColor: colors.ember, borderRadius: 48, padding: 3 }}>
+                <Avatar name={profile.displayName} mediaId={profile.avatarMediaId} size={84} />
               </View>
               <Text style={[s.h1, { textAlign: 'center' }]}>{profile.displayName}</Text>
               <Text style={s.muted}>@{profile.username}</Text>

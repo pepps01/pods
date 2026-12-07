@@ -3,6 +3,7 @@ import { joinSegments, mergeSegments, SEGMENT_MAX_CHARS } from '@pods/segmenter'
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Image,
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
@@ -19,6 +20,7 @@ import { PricingPanel } from '@/components/pricing-panel';
 import { StoryPreview } from '@/components/story-preview';
 import { Button, Card, s } from '@/components/ui';
 import { api, SITE_URL } from '@/lib/api';
+import { pickAndUpload } from '@/lib/images';
 import { errorText, newKey, type Seg, useStoryDraft } from '@/lib/story-draft';
 import { colors, coverColors, fonts, radius } from '@/theme';
 
@@ -160,6 +162,39 @@ function Editor({ initial, categories }: { initial: StudioStoryDetail | null; ca
     d.changeSegs((prev) => [...prev.slice(0, i + 1), { key: newKey(), body: '', linkUrl: null }, ...prev.slice(i + 1)]);
   const removeSeg = (i: number) => d.changeSegs((prev) => prev.filter((_, k) => k !== i));
 
+  // ── Images ──
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [cover, setCover] = useState<{ id: string | null; uri: string | null }>({ id: initial?.coverMediaId ?? null, uri: null });
+  const segImage = async (key: string) => {
+    setUploading(key);
+    try {
+      const picked = await pickAndUpload('segment');
+      if (picked) setSeg(key, { mediaId: picked.id, imageUrl: picked.uri });
+    } catch (e) {
+      d.setError(errorText(e));
+    }
+    setUploading(null);
+  };
+  const coverImage = async (remove = false) => {
+    setUploading('cover');
+    try {
+      if (!(await d.flush()) || !d.storyId) throw new Error('Add a title or some text first, so the draft can be saved.');
+      if (remove) {
+        await api.stories.update(d.storyId, { coverMediaId: null });
+        setCover({ id: null, uri: null });
+      } else {
+        const picked = await pickAndUpload('cover', [3, 4]);
+        if (picked) {
+          await api.stories.update(d.storyId, { coverMediaId: picked.id });
+          setCover({ id: picked.id, uri: picked.uri });
+        }
+      }
+    } catch (e) {
+      d.setError(e instanceof Error && !('status' in e) ? e.message : errorText(e));
+    }
+    setUploading(null);
+  };
+
   const addTag = () => {
     const t = tagDraft.trim().toLowerCase().replace(/\s+/g, '-').replace(/^#/, '');
     setTagDraft('');
@@ -282,7 +317,19 @@ function Editor({ initial, categories }: { initial: StudioStoryDetail | null; ca
                       accessibilityLabel={`Segment ${i + 1} text`}
                       style={{ minHeight: 70, fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.ink }}
                     />
+                    {sg.mediaId ? (
+                      sg.imageUrl ? (
+                        <Image source={{ uri: sg.imageUrl }} accessibilityLabel={`Segment ${i + 1} image`} style={{ width: '100%', height: 180, borderRadius: 12 }} resizeMode="cover" />
+                      ) : (
+                        <Text style={s.muted}>Image attached</Text>
+                      )
+                    ) : null}
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {sg.mediaId ? (
+                        <Chip label="Remove image" onPress={() => setSeg(sg.key, { mediaId: null, imageUrl: null })} />
+                      ) : (
+                        <Chip label={uploading === sg.key ? 'Uploading…' : 'Add image'} onPress={() => void segImage(sg.key)} disabled={!!uploading} />
+                      )}
                       <Chip label="↑" a11y="Move up" onPress={() => move(i, -1)} disabled={i === 0} />
                       <Chip label="↓" a11y="Move down" onPress={() => move(i, 1)} disabled={i === d.segs.length - 1} />
                       <Chip label="Merge next" onPress={() => merge(i)} disabled={i === d.segs.length - 1} />
@@ -298,7 +345,19 @@ function Editor({ initial, categories }: { initial: StudioStoryDetail | null; ca
 
           {/* Details */}
           <Card style={{ gap: 12 }}>
-            <Text style={s.label}>Cover colour</Text>
+            <Text style={s.label}>Cover photo</Text>
+            {(cover.uri || cover.id) && (
+              <Image
+                source={{ uri: cover.uri ?? api.mediaUrl(cover.id!) }}
+                accessibilityLabel="Cover"
+                style={{ width: 120, height: 160, borderRadius: 12, backgroundColor: colors.line }}
+              />
+            )}
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <Chip label={uploading === 'cover' ? 'Uploading…' : cover.id ? 'Change photo' : 'Add a photo'} onPress={() => void coverImage()} disabled={!!uploading} />
+              {cover.id && <Chip label="Remove" onPress={() => void coverImage(true)} disabled={!!uploading} />}
+            </View>
+            <Text style={s.label}>{cover.id ? 'Colour (behind the photo)' : 'Cover colour'}</Text>
             <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
               {coverColors.map((c) => {
                 const on = d.meta.coverColor.toLowerCase() === c.toLowerCase();

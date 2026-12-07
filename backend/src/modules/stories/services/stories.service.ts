@@ -4,6 +4,7 @@ import { UNIT_OF_WORK, type Tx, type UnitOfWork } from '../../../platform/db/tx'
 import { AppError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../platform/http/app-error';
 import { MqService } from '../../../platform/mq/mq.service';
 import { CategoriesService } from '../../categories/services/categories.service';
+import { MediaService } from '../../media/services/media.service';
 import type { Segment, SegmentDraft } from '../models/segment.model';
 import type { Page, Story, StoryAccess, StoryListFilter, StoryStatus, StoryWithCreator } from '../models/story.model';
 import { SEGMENTS_REPOSITORY, type SegmentsRepository } from '../repositories/segments.repository';
@@ -30,6 +31,7 @@ export interface StoryWithSegments {
 export interface StoryEdit {
   title?: string;
   coverColor?: string;
+  coverMediaId?: string | null;
   categoryId?: string | null;
   tags?: string[];
   pricing?: { access: StoryAccess; priceMinor: bigint | null; freeSegments: number };
@@ -64,7 +66,22 @@ export class StoriesService {
     @Inject(UNIT_OF_WORK) private readonly uow: UnitOfWork,
     private readonly categories: CategoriesService,
     private readonly mq: MqService,
+    private readonly media: MediaService,
   ) {}
+
+  /** Every image must be the writer's own finished `segment` upload. */
+  private async checkSegmentMedia(ownerId: string, drafts: SegmentDraft[], tx?: Tx) {
+    for (const [i, d] of drafts.entries()) {
+      if (d.mediaId) await this.media.assertUsable(ownerId, d.mediaId, 'segment', `segments.${i}.mediaId`, tx);
+    }
+  }
+
+  /** Signed links for the writer's own view of their segments. */
+  async withImages(segments: Segment[]): Promise<Segment[]> {
+    if (!segments.some((s) => s.mediaId)) return segments.map((s) => ({ ...s, imageUrl: null }));
+    const urls = await this.media.signedUrls(segments.map((s) => s.mediaId));
+    return segments.map((s) => ({ ...s, imageUrl: s.mediaId ? (urls.get(s.mediaId) ?? null) : null }));
+  }
 
   private assertWriter(actor: Actor) {
     if (actor.role !== 'creator' && actor.role !== 'admin') throw new CreatorRequiredError();
@@ -127,7 +144,7 @@ export class StoriesService {
 
   async getMine(actor: Actor, id: string): Promise<StoryWithSegments> {
     const story = await this.owned(actor, id);
-    return { story, segments: await this.segments.listByStory(id) };
+    return { story, segments: await this.withImages(await this.segments.listByStory(id)) };
   }
 
   listForAdmin(filter: StoryListFilter): Promise<Page<StoryWithCreator>> {
@@ -140,13 +157,15 @@ export class StoriesService {
     if (input.segments.some((s) => s.id)) {
       throw new ValidationError({ segments: ['New stories cannot reuse segment ids'] });
     }
-    return this.uow.run(async (tx) => {
+    const result = await this.uow.run(async (tx) => {
+      await this.checkSegmentMedia(actor.id, input.segments, tx);
       const created = await this.stories.create({ creatorId: actor.id, title: input.title }, tx);
       const segments = input.segments.length ? await this.segments.replaceAll(created.id, input.segments, tx) : [];
       await this.stories.touch(created.id, tx);
       const story = (await this.stories.findById(created.id, tx))!;
       return { story, segments };
     });
+    return { story: result.story, segments: await this.withImages(result.segments) };
   }
 
   update(actor: Actor, id: string, edit: StoryEdit): Promise<Story> {
@@ -157,6 +176,10 @@ export class StoriesService {
       }
       if (edit.title !== undefined || edit.coverColor !== undefined) {
         await this.stories.update(id, { title: edit.title, coverColor: edit.coverColor }, tx);
+      }
+      if (edit.coverMediaId !== undefined) {
+        if (edit.coverMediaId) await this.media.assertUsable(actor.id, edit.coverMediaId, 'cover', 'coverMediaId', tx);
+        await this.stories.update(id, { coverMediaId: edit.coverMediaId }, tx);
       }
       if (edit.categoryId !== undefined) {
         if (edit.categoryId) {
@@ -186,13 +209,14 @@ export class StoriesService {
     });
   }
 
-  replaceSegments(actor: Actor, id: string, drafts: SegmentDraft[]): Promise<Segment[]> {
-    return this.uow.run(async (tx) => {
+  async replaceSegments(actor: Actor, id: string, drafts: SegmentDraft[]): Promise<Segment[]> {
+    const saved = await this.uow.run(async (tx) => {
       const story = await this.owned(actor, id, tx);
       if (!drafts.length && LIVE.includes(story.status)) {
         throw new ValidationError({ segments: ['A published story needs at least one segment'] });
       }
       this.checkSegmentIds(drafts, await this.segments.listByStory(id, tx));
+      await this.checkSegmentMedia(actor.id, drafts, tx);
       if (LIVE.includes(story.status)) {
         const problem = this.paywallProblem(story.access, story.freeSegments, drafts.length);
         if (problem) throw new ValidationError({ pricing: [problem] });
@@ -201,6 +225,7 @@ export class StoriesService {
       await this.stories.touch(id, tx);
       return segments;
     });
+    return this.withImages(saved);
   }
 
   async publish(actor: Actor, id: string, now = new Date()): Promise<Story> {

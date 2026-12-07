@@ -2,6 +2,7 @@ packages:
   - backend
   - frontend
   - mobile
+  - e2e
   - packages/*
 
 allowBuilds:

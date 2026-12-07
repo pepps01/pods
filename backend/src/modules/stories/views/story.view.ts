@@ -17,6 +17,7 @@ const studioFields = (s: Story) => ({
   slug: s.slug,
   status: s.status,
   coverColor: s.coverColor,
+  coverMediaId: s.coverMediaId,
   category: s.category,
   tags: s.tags,
   segmentCount: s.segmentCount,
@@ -37,6 +38,8 @@ const segmentFields = (s: Segment): SegmentResponse => ({
   position: s.position,
   body: s.body,
   linkUrl: s.linkUrl,
+  mediaId: s.mediaId,
+  imageUrl: s.imageUrl ?? null,
   charCount: s.charCount,
 });
 

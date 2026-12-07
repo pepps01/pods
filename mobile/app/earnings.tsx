@@ -31,6 +31,7 @@ const TX_LABEL: Record<EarningsTransaction['type'], string> = {
   tip: 'Tip',
   withdrawal: 'Withdrawal',
   withdrawal_returned: 'Withdrawal returned',
+  refund: 'Refund',
 };
 const W_STATUS: Record<Withdrawal['status'], { label: string; bg: string; fg: string }> = {
   requested: { label: 'Requested', bg: colors.chip, fg: colors.body },

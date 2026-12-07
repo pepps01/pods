@@ -6,7 +6,7 @@ import type { MqService } from '../../../platform/mq/mq.service';
 import { FakeProvider } from '../../../platform/payments/fake.provider';
 import { estimatePaystackFee } from '../../../platform/payments/payment-provider.port';
 import { PaystackProvider } from '../../../platform/payments/paystack.provider';
-import { actor, fakeUow, noLimits } from '../../__tests__/fakes';
+import { actor, fakeMedia, fakeUow, noLimits } from '../../__tests__/fakes';
 import { InMemoryCategoriesRepository } from '../../categories/repositories/categories.repository.memory';
 import { CategoriesService } from '../../categories/services/categories.service';
 import { InMemorySegmentsRepository } from '../../stories/repositories/segments.repository.memory';
@@ -20,6 +20,8 @@ import { EntitlementsService } from '../services/entitlements.service';
 import { LedgerService } from '../services/ledger.service';
 import { PaymentsService } from '../services/payments.service';
 import { WithdrawalsService } from '../services/withdrawals.service';
+import { RefundsService } from '../services/refunds.service';
+import { ClearingService } from '../services/clearing.service';
 import { InMemoryPayoutsRepository } from '../repositories/payouts.repositories.memory';
 
 const WRITER = '0193a1b2-0000-7000-8000-00000000000a';
@@ -86,6 +88,8 @@ describe('checkout and fulfilment', () => {
   let service: PaymentsService;
   let entitlements: EntitlementsService;
   let events: { key: string; payload: Record<string, unknown> }[];
+  let refunds: RefundsService;
+  let ledgerSvc: LedgerService;
   const writer = actor(WRITER, 'creator');
   const me = actor(READER, 'reader');
 
@@ -94,7 +98,7 @@ describe('checkout and fulfilment', () => {
     const mq = { publish: (key: string, payload: Record<string, unknown>) => (events.push({ key, payload }), true) } as unknown as MqService;
     const segments = new InMemorySegmentsRepository();
     stories = new InMemoryStoriesRepository(segments, [], [{ id: WRITER, username: 'ada', displayName: 'Ada' }]);
-    writing = new StoriesService(stories, segments, fakeUow, new CategoriesService(new InMemoryCategoriesRepository([])), mq);
+    writing = new StoriesService(stories, segments, fakeUow, new CategoriesService(new InMemoryCategoriesRepository([])), mq, fakeMedia());
     payments = new InMemoryPaymentsRepository();
     ledgerRepo = new InMemoryLedgerRepository();
     provider = new FakeProvider(env.WEB_ORIGIN);
@@ -110,6 +114,8 @@ describe('checkout and fulfilment', () => {
     const ledger = new LedgerService(ledgerRepo);
     const withdrawals = new WithdrawalsService(new InMemoryPayoutsRepository(), payments, provider, fakeUow, ledger, noLimits, mq);
     service = new PaymentsService(payments, stories, provider, fakeUow, env, ledger, users, mq, withdrawals);
+    refunds = new RefundsService(payments, ledgerRepo, provider, fakeUow, ledger, mq);
+    ledgerSvc = ledger;
   });
 
   const paidStory = async (pricing = { access: 'preview' as const, priceMinor: 20_000n, freeSegments: 1 }) => {
@@ -151,6 +157,49 @@ describe('checkout and fulfilment', () => {
     expect(pending.availableAt!.getTime() - Date.now()).toBeGreaterThan(3 * 86_400_000 - 5_000);
     expect(events).toContainEqual({ key: 'payment.succeeded', payload: expect.objectContaining({ kind: 'purchase', creatorId: WRITER, amountMinor: '20000' }) });
     ledgerIsConsistent();
+  });
+
+  describe('refunds', () => {
+    const bought = async () => {
+      const s = await paidStory();
+      const { reference } = await checkout.start(me, { kind: 'purchase', storyId: s.id });
+      await service.fakeComplete(reference, 'success');
+      return { s, payment: (await payments.findByReference('fake', reference))! };
+    };
+
+    it('reverses a pending sale, relocks the story and refunds the payer in full', async () => {
+      const { s, payment } = await bought();
+      const r = await refunds.refund(payment.id, 'Bought by mistake');
+      expect(r.creatorShareMinor).toBe(15_700n);
+      expect(provider.refunds).toEqual([{ reference: payment.reference, amountMinor: 20_000n }]);
+      expect(await entitlements.unlocked(me, s)).toBe(false);
+      expect((await payments.findByReference('fake', payment.reference))!.status).toBe('refunded');
+      const creator = ledgerRepo.wallets.find((w) => w.ownerType === 'creator')!;
+      expect(creator).toMatchObject({ pendingMinor: 0n, availableMinor: 0n });
+      // The released share is never cleared a second time.
+      expect((await new ClearingService(ledgerRepo, fakeUow, ledgerSvc).clearDue(new Date(Date.now() + 10 * 86_400_000))).cleared).toBe(0);
+      ledgerIsConsistent();
+    });
+
+    it('refuses twice, and refuses unpaid payments', async () => {
+      const { payment } = await bought();
+      await refunds.refund(payment.id, 'Duplicate');
+      await expect(refunds.refund(payment.id, 'Again')).rejects.toBeInstanceOf(ConflictError);
+      const s = await paidStory();
+      const { reference } = await checkout.start(me, { kind: 'purchase', storyId: s.id });
+      const unpaid = (await payments.findByReference('fake', reference))!;
+      await expect(refunds.refund(unpaid.id, 'Nope')).rejects.toBeInstanceOf(ConflictError);
+      ledgerIsConsistent();
+    });
+
+    it('refuses when the writer has already spent the share', async () => {
+      const { payment } = await bought();
+      await new ClearingService(ledgerRepo, fakeUow, ledgerSvc).clearDue(new Date(Date.now() + 10 * 86_400_000));
+      const w = ledgerRepo.wallets.find((x) => x.ownerType === 'creator')!;
+      w.availableMinor = 0n; // as if withdrawn
+      await expect(refunds.refund(payment.id, 'Late')).rejects.toBeInstanceOf(ConflictError);
+      expect(provider.refunds).toHaveLength(0);
+    });
   });
 
   it('ignores replayed webhooks', async () => {

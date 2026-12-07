@@ -12,6 +12,7 @@ const toModel = (r: StorySegmentRow): Segment => ({
   position: r.position,
   body: r.body,
   linkUrl: r.linkUrl,
+  mediaId: r.mediaId,
   charCount: r.charCount,
 });
 
@@ -50,7 +51,7 @@ export class DrizzleSegmentsRepository implements SegmentsRepository {
 
     const inserts: (typeof storySegments.$inferInsert)[] = [];
     for (const [position, d] of drafts.entries()) {
-      const values = { position, body: d.body, linkUrl: d.linkUrl ?? null, charCount: d.body.length };
+      const values = { position, body: d.body, linkUrl: d.linkUrl ?? null, mediaId: d.mediaId ?? null, charCount: d.body.length };
       if (d.id) {
         await db
           .update(storySegments)

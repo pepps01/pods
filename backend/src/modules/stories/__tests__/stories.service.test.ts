@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { MqService } from '../../../platform/mq/mq.service';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../platform/http/app-error';
-import { actor, fakeUow } from '../../__tests__/fakes';
+import { actor, FakeStorage, fakeMedia, fakeUow } from '../../__tests__/fakes';
+import { InMemoryMediaRepository } from '../../media/repositories/media.repository.memory';
+import type { MediaService } from '../../media/services/media.service';
 import { InMemoryCategoriesRepository } from '../../categories/repositories/categories.repository.memory';
 import { CategoriesService } from '../../categories/services/categories.service';
 import { InMemorySegmentsRepository } from '../repositories/segments.repository.memory';
@@ -24,19 +26,59 @@ describe('StoriesService', () => {
   let service: StoriesService;
   let storiesRepo: InMemoryStoriesRepository;
   let mq: FakeMq;
+  let media: MediaService;
+  let storage: FakeStorage;
   const writer = actor(WRITER, 'creator');
 
   beforeEach(() => {
     const segments = new InMemorySegmentsRepository();
     storiesRepo = new InMemoryStoriesRepository(segments, [FICTION]);
     mq = new FakeMq();
+    storage = new FakeStorage();
+    media = fakeMedia(new InMemoryMediaRepository(), storage);
     service = new StoriesService(
       storiesRepo,
       segments,
       fakeUow,
       new CategoriesService(new InMemoryCategoriesRepository([FICTION])),
       mq as unknown as MqService,
+      media,
     );
+  });
+
+  const upload = async (kind: 'cover' | 'segment', who = writer, finish = true) => {
+    const t = await media.createUpload(who, { kind, contentType: 'image/jpeg', bytes: 1000 });
+    storage.uploaded.add(t.media.key);
+    if (finish) await media.complete(who, t.media.id);
+    return t.media.id;
+  };
+
+  describe('images', () => {
+    it('sets a cover from a finished upload of the writer', async () => {
+      const { story } = await draft();
+      const cover = await upload('cover');
+      expect((await service.update(writer, story.id, { coverMediaId: cover })).coverMediaId).toBe(cover);
+      expect((await service.update(writer, story.id, { coverMediaId: null })).coverMediaId).toBeNull();
+    });
+
+    it('refuses unfinished, foreign or wrong-kind images', async () => {
+      const { story } = await draft();
+      const unfinished = await upload('cover', writer, false);
+      await expect(service.update(writer, story.id, { coverMediaId: unfinished })).rejects.toBeInstanceOf(ValidationError);
+      const segmentImage = await upload('segment');
+      await expect(service.update(writer, story.id, { coverMediaId: segmentImage })).rejects.toBeInstanceOf(ValidationError);
+      const theirs = await upload('cover', actor('0193a1b2-0000-7000-8000-0000000000ff', 'creator'));
+      await expect(service.update(writer, story.id, { coverMediaId: theirs })).rejects.toBeInstanceOf(ValidationError);
+    });
+
+    it('stores segment images and signs them for the writer', async () => {
+      const { story } = await draft();
+      const img = await upload('segment');
+      const segs = await service.replaceSegments(writer, story.id, [{ body: 'One.', mediaId: img }, { body: 'Two.' }]);
+      expect(segs[0]!.mediaId).toBe(img);
+      expect(segs[0]!.imageUrl).toContain('https://private.test/');
+      expect(segs[1]!.imageUrl).toBeNull();
+    });
   });
 
   const draft = (title = 'The Long Rain', bodies = ['One.', 'Two.']) =>

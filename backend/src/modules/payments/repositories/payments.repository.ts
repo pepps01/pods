@@ -9,6 +9,9 @@ export interface PaymentsRepository {
   findByReference(provider: string, reference: string, tx?: Tx): Promise<Payment | null>;
   /** Locks the row for the rest of the transaction (SELECT … FOR UPDATE). */
   lockByReference(provider: string, reference: string, tx: Tx): Promise<Payment | null>;
+  lockById(id: string, tx: Tx): Promise<Payment | null>;
+  /** Ends the reader's entitlement that this payment bought. */
+  refundPurchase(paymentId: string, at: Date, tx: Tx): Promise<void>;
   markPaid(id: string, p: { providerFeeMinor: bigint | null; paidAt: Date; raw: unknown }, tx: Tx): Promise<void>;
   setStatus(id: string, status: PaymentStatus, raw: unknown, tx: Tx): Promise<void>;
   /** False if this provider event was stored before (a replay). */

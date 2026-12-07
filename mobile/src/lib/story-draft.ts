@@ -5,7 +5,15 @@ import { coverColors } from '@pods/tokens';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 
-export type Seg = { key: string; id?: string; body: string; linkUrl: string | null };
+export type Seg = {
+  key: string;
+  id?: string;
+  body: string;
+  linkUrl: string | null;
+  mediaId?: string | null;
+  /** Display only: a signed link from the API, or the local file after upload. */
+  imageUrl?: string | null;
+};
 export type Meta = { title: string; coverColor: string; categoryId: string | null; tags: string[] };
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 
@@ -35,7 +43,7 @@ export function useStoryDraft(initial: StudioStoryDetail | null) {
     tags: initial?.tags ?? [],
   });
   const [segs, setSegs] = useState<Seg[]>(() =>
-    (initial?.segments ?? []).map((s) => ({ key: newKey(), id: s.id, body: s.body, linkUrl: s.linkUrl })),
+    (initial?.segments ?? []).map((s) => ({ key: newKey(), id: s.id, body: s.body, linkUrl: s.linkUrl, mediaId: s.mediaId, imageUrl: s.imageUrl })),
   );
   const [save, setSave] = useState<SaveState>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +86,7 @@ export function useStoryDraft(initial: StudioStoryDetail | null) {
       );
       return false;
     }
-    const input = sending.map((s) => ({ id: s.id ?? keyIds.current.get(s.key), body: s.body.trim(), linkUrl: s.linkUrl || null }));
+    const input = sending.map((s) => ({ id: s.id ?? keyIds.current.get(s.key), body: s.body.trim(), linkUrl: s.linkUrl || null, mediaId: s.mediaId ?? null }));
     setSave('saving');
     try {
       let id = latest.current.storyId;

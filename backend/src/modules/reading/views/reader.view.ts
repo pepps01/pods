@@ -14,6 +14,7 @@ export const cardFields = (s: StoryWithCreator): StoryCard => ({
   slug: s.slug,
   title: s.title,
   coverColor: s.coverColor,
+  coverMediaId: s.coverMediaId,
   category: s.category,
   tags: s.tags,
   segmentCount: s.segmentCount,
@@ -31,7 +32,7 @@ export const toReaderStoryView = ({ story, isOwner, progress, freeSegments, unlo
 export const toSegmentPageView = (w: SegmentWindow): ReaderSegmentPage =>
   ReaderSegmentPage.parse({
     items: w.items.map((s) =>
-      s.locked ? { id: s.id, position: s.position, locked: true } : { id: s.id, position: s.position, locked: false, body: s.body, linkUrl: s.linkUrl },
+      s.locked ? { id: s.id, position: s.position, locked: true } : { id: s.id, position: s.position, locked: false, body: s.body, linkUrl: s.linkUrl, imageUrl: s.imageUrl ?? null },
     ),
     total: w.total,
     nextFrom: w.nextFrom,

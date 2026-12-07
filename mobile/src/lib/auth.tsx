@@ -1,6 +1,7 @@
-import type { LoginRequest, MeResponse, SignupRequest } from '@pods/contracts';
+import type { AuthResponse, LoginRequest, MeResponse, SignupRequest } from '@pods/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, refreshSession, tokenStore } from './api';
+import { registerForPush, unregisterPush } from './push';
 
 interface AuthState {
   user: MeResponse | null;
@@ -9,6 +10,12 @@ interface AuthState {
   login(body: LoginRequest): Promise<void>;
   signup(body: SignupRequest): Promise<void>;
   logout(): Promise<void>;
+  /** Re-reads the account (after a profile edit or email confirmation). */
+  reload(): Promise<void>;
+  /** Uses a new session the API returned (password change, creator mode). */
+  adopt(res: AuthResponse): Promise<void>;
+  /** The account was deleted: forget it on this phone. */
+  forget(): Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -21,7 +28,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        if (await refreshSession()) setUser(await api.me());
+        if (await refreshSession()) {
+          setUser(await api.me());
+          void registerForPush();
+        }
       } catch {
         /* stay signed out */
       } finally {
@@ -34,22 +44,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.auth.login(body);
     if (res.tokens) await tokenStore.save(res.tokens);
     setUser(res.user);
+    void registerForPush();
   }, []);
 
   const signup = useCallback(async (body: SignupRequest) => {
     const res = await api.auth.signup(body);
     if (res.tokens) await tokenStore.save(res.tokens);
     setUser(res.user);
+    void registerForPush();
   }, []);
 
   const logout = useCallback(async () => {
+    await unregisterPush();
     const refresh = await tokenStore.getRefresh();
     await api.auth.logout(refresh ?? undefined).catch(() => undefined);
     await tokenStore.clear();
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, signup, logout }), [user, loading, login, signup, logout]);
+  const reload = useCallback(async () => {
+    setUser(await api.me());
+  }, []);
+
+  const adopt = useCallback(async (res: AuthResponse) => {
+    if (res.tokens) await tokenStore.save(res.tokens);
+    setUser(res.user);
+  }, []);
+
+  const forget = useCallback(async () => {
+    await tokenStore.clear();
+    setUser(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, signup, logout, reload, adopt, forget }),
+    [user, loading, login, signup, logout, reload, adopt, forget],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

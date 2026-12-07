@@ -14,6 +14,7 @@ async function bootstrap() {
   const { AppModule } = await import('./app.module');
   const { ErrorFilter } = await import('./platform/http/error.filter');
   const { loadEnv } = await import('./platform/config/env');
+  const { registerSecurityHeaders } = await import('./platform/http/security-headers');
   const env = loadEnv();
 
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -25,6 +26,7 @@ async function bootstrap() {
   app.useLogger(app.get(Logger));
   const { default: cookie } = await import('@fastify/cookie');
   await app.register(cookie as never);
+  registerSecurityHeaders(app.getHttpAdapter().getInstance(), { hsts: env.NODE_ENV === 'production' });
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new ErrorFilter());
   app.enableCors({ origin: env.WEB_ORIGIN, credentials: true });

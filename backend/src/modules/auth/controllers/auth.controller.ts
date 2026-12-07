@@ -1,25 +1,32 @@
 import { Body, Controller, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import {
+  type Accepted,
+  ForgotPasswordRequest,
+  type MeResponse,
+  ResetPasswordRequest,
+  TokenRequest,
   type AuthResponse,
   LoginRequest,
   RefreshRequest,
   SignupRequest,
 } from '@pods/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { ACCESS_COOKIE, REFRESH_COOKIE } from '../../../platform/auth/auth.guard';
+import { REFRESH_COOKIE } from '../../../platform/auth/auth.guard';
 import { ENV, type Env } from '../../../platform/config/config.module';
 import { ZodPipe } from '../../../platform/http/zod.pipe';
-import type { ClientMeta } from '../models/session.model';
+import { toMeView } from '../../users/views/user.view';
+import type { ClientMeta, Session } from '../models/session.model';
+import { AccountService } from '../services/account.service';
 import { AuthService } from '../services/auth.service';
+import { clearSessionCookies, deliverSession } from '../../../platform/auth/session-cookies';
 import { toAuthView } from '../views/auth.view';
 
-/** Mobile apps send this header and get tokens in the body instead of cookies. */
-const isMobile = (req: FastifyRequest) => req.headers['x-pods-client'] === 'mobile';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly account: AccountService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -30,6 +37,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<AuthResponse> {
     const session = await this.auth.signup(body, this.meta(req));
+    await this.account.sendVerification(session.user);
     void reply.status(201);
     return this.respond(session, req, reply);
   }
@@ -60,6 +68,26 @@ export class AuthController {
     }
   }
 
+  @Post('verify-email')
+  @HttpCode(200)
+  async verifyEmail(@Body(new ZodPipe(TokenRequest)) body: TokenRequest): Promise<MeResponse> {
+    return toMeView(await this.account.verifyEmail(body.token));
+  }
+
+  @Post('password/forgot')
+  @HttpCode(202)
+  async forgot(@Body(new ZodPipe(ForgotPasswordRequest)) body: ForgotPasswordRequest, @Req() req: FastifyRequest): Promise<Accepted> {
+    await this.account.forgotPassword(body.email, req.ip);
+    return { ok: true };
+  }
+
+  @Post('password/reset')
+  @HttpCode(200)
+  async reset(@Body(new ZodPipe(ResetPasswordRequest)) body: ResetPasswordRequest): Promise<Accepted> {
+    await this.account.resetPassword(body.token, body.password);
+    return { ok: true };
+  }
+
   @Post('logout')
   @HttpCode(204)
   async logout(
@@ -71,28 +99,12 @@ export class AuthController {
     this.clearCookies(reply);
   }
 
-  private respond(session: Parameters<typeof toAuthView>[0], req: FastifyRequest, reply: FastifyReply) {
-    if (isMobile(req)) return toAuthView(session, true);
-    const base = this.cookieBase();
-    void reply.setCookie(ACCESS_COOKIE, session.accessToken, { ...base, expires: session.accessTokenExpiresAt });
-    void reply.setCookie(REFRESH_COOKIE, session.refreshToken, { ...base, expires: session.refreshTokenExpiresAt });
-    return toAuthView(session, false);
+  private respond(session: Session, req: FastifyRequest, reply: FastifyReply) {
+    return toAuthView(session, deliverSession(session, req, reply, this.env));
   }
 
   private clearCookies(reply: FastifyReply) {
-    const base = this.cookieBase();
-    void reply.clearCookie(ACCESS_COOKIE, base);
-    void reply.clearCookie(REFRESH_COOKIE, base);
-  }
-
-  private cookieBase() {
-    return {
-      httpOnly: true,
-      secure: this.env.COOKIE_SECURE,
-      sameSite: 'lax' as const,
-      path: '/',
-      domain: this.env.COOKIE_DOMAIN,
-    };
+    clearSessionCookies(reply, this.env);
   }
 
   private cookie(req: FastifyRequest, name: string): string | undefined {

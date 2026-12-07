@@ -100,6 +100,11 @@ export class AuthService {
     await this.revocations.revokeAccessTokens(userId);
   }
 
+  /** Starts a session for a user who has already proved who they are. */
+  issueSession(user: User, meta: ClientMeta, tx: Tx): Promise<Session> {
+    return this.startSession(user, uuidv7(), meta, tx);
+  }
+
   private async startSession(user: User, familyId: string, meta: ClientMeta, tx: Tx): Promise<Session> {
     const refresh = this.tokens.newRefreshToken();
     await this.refreshTokens.create(

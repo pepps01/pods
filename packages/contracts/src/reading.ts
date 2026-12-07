@@ -13,6 +13,8 @@ export const StoryCard = z.object({
   slug: z.string().nullable(),
   title: z.string(),
   coverColor: z.string(),
+  /** Cover image: `GET /media/:id`. Null = coloured cover. */
+  coverMediaId: z.uuid().nullable(),
   category: CategoryResponse.nullable(),
   tags: z.array(z.string()),
   segmentCount: z.number().int(),
@@ -62,7 +64,15 @@ export type ReaderStory = z.infer<typeof ReaderStory>;
 
 /** Locked segments (behind the paywall, not bought) never carry their text. */
 export const ReaderSegment = z.discriminatedUnion('locked', [
-  z.object({ id: z.uuid(), position: z.number().int(), locked: z.literal(false), body: z.string(), linkUrl: z.string().nullable() }),
+  z.object({
+    id: z.uuid(),
+    position: z.number().int(),
+    locked: z.literal(false),
+    body: z.string(),
+    linkUrl: z.string().nullable(),
+    /** Short-lived link; never sent for locked segments. */
+    imageUrl: z.string().nullable(),
+  }),
   z.object({ id: z.uuid(), position: z.number().int(), locked: z.literal(true) }),
 ]);
 export type ReaderSegment = z.infer<typeof ReaderSegment>;

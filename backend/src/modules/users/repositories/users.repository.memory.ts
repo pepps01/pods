@@ -1,5 +1,5 @@
 import { uuidv7 } from 'uuidv7';
-import type { NewUser, User, UserAccessPatch, UserCounts, UserListFilter } from '../models/user.model';
+import type { NewUser, ProfilePatch, User, UserAccessPatch, UserCounts, UserListFilter } from '../models/user.model';
 import { DuplicateUserError, type Page, type UsersRepository } from './users.repository';
 
 /** In-memory fake for service tests. */
@@ -27,7 +27,7 @@ export class InMemoryUsersRepository implements UsersRepository {
       status: 'active',
       emailVerifiedAt: null,
       createdAt: new Date(),
-      profile: { username: input.username.toLowerCase(), displayName: input.displayName, bio: null },
+      profile: { username: input.username.toLowerCase(), displayName: input.displayName, bio: null, avatarMediaId: null, interests: [] },
     };
     this.rows.set(user.id, { user, passwordHash: input.passwordHash });
     return user;
@@ -38,6 +38,36 @@ export class InMemoryUsersRepository implements UsersRepository {
     if (!row) throw new Error('not found');
     row.user = { ...row.user, ...patch };
     return row.user;
+  }
+
+  async updateProfile(id: string, patch: ProfilePatch): Promise<User> {
+    const row = this.rows.get(id);
+    if (!row) throw new Error('not found');
+    const username = patch.username?.toLowerCase();
+    if (username && [...this.rows.values()].some((r) => r.user.id !== id && r.user.profile.username === username)) {
+      throw new DuplicateUserError('username');
+    }
+    row.user = { ...row.user, profile: { ...row.user.profile, ...patch, ...(username ? { username } : {}) } };
+    return row.user;
+  }
+
+  async passwordHash(id: string) {
+    return this.rows.get(id)?.passwordHash ?? null;
+  }
+
+  async setPassword(id: string, passwordHash: string) {
+    this.rows.get(id)!.passwordHash = passwordHash;
+  }
+
+  async markEmailVerified(id: string, email: string, at: Date) {
+    const row = this.rows.get(id);
+    if (!row || row.user.email !== email) return false;
+    row.user = { ...row.user, emailVerifiedAt: at };
+    return true;
+  }
+
+  async anonymize(id: string) {
+    this.rows.delete(id);
   }
 
   async list(f: UserListFilter): Promise<Page<User>> {

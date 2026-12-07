@@ -13,6 +13,8 @@ export interface AccessToken {
 export interface VerifiedAccess extends Actor {
   /** Issued-at, seconds since epoch. */
   iat: number;
+  /** Issued-at in milliseconds, so a session started right after "sign out everywhere" survives it. */
+  issuedAtMs: number;
 }
 
 const ISSUER = 'pods-api';
@@ -29,7 +31,7 @@ export class TokenService {
 
   async signAccess(actor: Actor): Promise<AccessToken> {
     const expiresAt = new Date(Date.now() + this.env.ACCESS_TOKEN_TTL_SECONDS * 1000);
-    const token = await new SignJWT({ role: actor.role })
+    const token = await new SignJWT({ role: actor.role, ims: Date.now() })
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject(actor.id)
       .setIssuer(ISSUER)
@@ -50,7 +52,9 @@ export class TokenService {
       });
       const role = payload.role as Role | undefined;
       if (!payload.sub || !role || typeof payload.iat !== 'number') return null;
-      return { id: payload.sub, role, iat: payload.iat };
+      // Tokens without `ims` (older ones) count from the start of their issue second.
+      const issuedAtMs = typeof payload.ims === 'number' ? payload.ims : payload.iat * 1000;
+      return { id: payload.sub, role, iat: payload.iat, issuedAtMs };
     } catch {
       return null;
     }

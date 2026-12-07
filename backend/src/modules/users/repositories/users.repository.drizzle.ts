@@ -5,7 +5,7 @@ import { DB, executor, type Db } from '../../../platform/db/db.module';
 import { escapeLike } from '../../../platform/db/like';
 import { isUniqueViolation } from '../../../platform/db/pg-errors';
 import type { Tx } from '../../../platform/db/tx';
-import type { NewUser, User, UserAccessPatch, UserCounts, UserListFilter } from '../models/user.model';
+import type { NewUser, ProfilePatch, User, UserAccessPatch, UserCounts, UserListFilter } from '../models/user.model';
 import { DuplicateUserError, type Page, type UsersRepository } from './users.repository';
 
 const toModel = (u: UserRow, p: UserProfileRow): User => ({
@@ -15,7 +15,7 @@ const toModel = (u: UserRow, p: UserProfileRow): User => ({
   status: u.status,
   emailVerifiedAt: u.emailVerifiedAt,
   createdAt: u.createdAt,
-  profile: { username: p.username, displayName: p.displayName, bio: p.bio },
+  profile: { username: p.username, displayName: p.displayName, bio: p.bio, avatarMediaId: p.avatarMediaId, interests: p.interests },
 });
 
 @Injectable()
@@ -70,6 +70,53 @@ export class DrizzleUsersRepository implements UsersRepository {
     const user = await this.findById(id, tx);
     if (!user) throw new Error(`user ${id} vanished during update`);
     return user;
+  }
+
+  async updateProfile(id: string, patch: ProfilePatch, tx?: Tx): Promise<User> {
+    const set = { ...patch, ...(patch.username ? { username: patch.username.toLowerCase() } : {}) };
+    try {
+      await executor(this.db, tx).update(userProfiles).set(set).where(eq(userProfiles.userId, id));
+    } catch (e) {
+      if (isUniqueViolation(e, 'user_profiles_username_uq')) throw new DuplicateUserError('username');
+      throw e;
+    }
+    const user = await this.findById(id, tx);
+    if (!user) throw new Error(`user ${id} vanished during update`);
+    return user;
+  }
+
+  async passwordHash(id: string, tx?: Tx) {
+    const [row] = await executor(this.db, tx)
+      .select({ h: users.passwordHash })
+      .from(users)
+      .where(and(eq(users.id, id), isNull(users.deletedAt)));
+    return row?.h ?? null;
+  }
+
+  async setPassword(id: string, passwordHash: string, tx?: Tx) {
+    await executor(this.db, tx).update(users).set({ passwordHash }).where(eq(users.id, id));
+  }
+
+  async markEmailVerified(id: string, email: string, at: Date, tx?: Tx) {
+    const rows = await executor(this.db, tx)
+      .update(users)
+      .set({ emailVerifiedAt: at })
+      .where(and(eq(users.id, id), eq(users.email, email), isNull(users.deletedAt)))
+      .returning({ id: users.id });
+    return rows.length > 0;
+  }
+
+  async anonymize(id: string, at: Date, tx?: Tx) {
+    const db = executor(this.db, tx);
+    const short = id.replaceAll('-', '').slice(-12);
+    await db
+      .update(users)
+      .set({ email: `deleted+${id}@pods.invalid`, passwordHash: '!', status: 'suspended', emailVerifiedAt: null, deletedAt: at })
+      .where(eq(users.id, id));
+    await db
+      .update(userProfiles)
+      .set({ username: `deleted_${short}`, displayName: 'Deleted account', bio: null, avatarMediaId: null, interests: [] })
+      .where(eq(userProfiles.userId, id));
   }
 
   async list(f: UserListFilter, tx?: Tx): Promise<Page<User>> {

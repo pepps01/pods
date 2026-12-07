@@ -6,6 +6,7 @@ import type { PaymentKind, PaymentStatus, WithdrawalStatus } from '../../payment
 import { EARNINGS_REPOSITORY, type EarningsRepository } from '../../payments/repositories/earnings.repository';
 import { PAYOUTS_REPOSITORY, type PayoutsRepository } from '../../payments/repositories/payouts.repository';
 import { ReconciliationService } from '../../payments/services/reconciliation.service';
+import { RefundsService } from '../../payments/services/refunds.service';
 import { WithdrawalsService } from '../../payments/services/withdrawals.service';
 import { AuditService } from './audit.service';
 
@@ -21,7 +22,27 @@ export class AdminPaymentsService {
     private readonly withdrawals: WithdrawalsService,
     private readonly reconciliation: ReconciliationService,
     private readonly audit: AuditService,
+    private readonly refunds: RefundsService,
   ) {}
+
+  async refundPayment(actor: Actor, id: string, reason: string) {
+    const result = await this.refunds.refund(id, reason);
+    await this.uow.run((tx) =>
+      this.audit.record(
+        {
+          adminId: actor.id,
+          action: 'payment.refund',
+          entity: 'payment',
+          entityId: id,
+          before: { status: 'succeeded' },
+          after: { status: 'refunded', creatorShareMinor: result.creatorShareMinor.toString(), providerStatus: result.providerStatus },
+          reason,
+        },
+        tx,
+      ),
+    );
+    return result;
+  }
 
   async overview(now = new Date()) {
     const [revenue, liability, counts] = await Promise.all([

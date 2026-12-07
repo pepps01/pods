@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CategoriesModule } from '../categories/categories.module';
+import { MediaModule } from '../media/media.module';
 import { StoriesController } from './controllers/stories.controller';
 import { StudioController } from './controllers/studio.controller';
 import { SEGMENTS_REPOSITORY } from './repositories/segments.repository';
@@ -10,7 +11,7 @@ import { StoriesService } from './services/stories.service';
 
 /** Writing, publishing and scheduling stories (M2). The worker reuses StoriesService. */
 @Module({
-  imports: [CategoriesModule],
+  imports: [CategoriesModule, MediaModule],
   controllers: [StudioController, StoriesController],
   providers: [
     StoriesService,

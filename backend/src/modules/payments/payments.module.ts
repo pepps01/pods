@@ -20,6 +20,7 @@ import { LedgerService } from './services/ledger.service';
 import { PaymentsService } from './services/payments.service';
 import { PayoutAccountsService } from './services/payout-accounts.service';
 import { ReconciliationService } from './services/reconciliation.service';
+import { RefundsService } from './services/refunds.service';
 import { WithdrawalsService } from './services/withdrawals.service';
 
 /** Checkout, webhooks, purchases, tips and the ledger (M6); earnings, payouts and reconciliation (M7). */
@@ -36,18 +37,21 @@ import { WithdrawalsService } from './services/withdrawals.service';
     WithdrawalsService,
     ClearingService,
     ReconciliationService,
+    RefundsService,
     { provide: PAYMENTS_REPOSITORY, useClass: DrizzlePaymentsRepository },
     { provide: LEDGER_REPOSITORY, useClass: DrizzleLedgerRepository },
     { provide: PAYOUTS_REPOSITORY, useClass: DrizzlePayoutsRepository },
     { provide: EARNINGS_REPOSITORY, useClass: DrizzleEarningsRepository },
   ],
   exports: [
+    EarningsService,
     EntitlementsService,
     LedgerService,
     PaymentsService,
     WithdrawalsService,
     ClearingService,
     ReconciliationService,
+    RefundsService,
     PAYOUTS_REPOSITORY,
     EARNINGS_REPOSITORY,
   ],

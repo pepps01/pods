@@ -31,6 +31,14 @@ export class InMemoryPaymentsRepository implements PaymentsRepository {
     const p = this.rows.find((r) => r.provider === provider && r.reference === reference);
     return p ? { ...p } : null;
   }
+  async lockById(id: string) {
+    return this.rows.find((r) => r.id === id) ?? null;
+  }
+
+  async refundPurchase(paymentId: string, at: Date) {
+    for (const p of this.purchases) if (p.paymentId === paymentId && !p.refundedAt) p.refundedAt = at;
+  }
+
   async lockByReference(provider: string, reference: string) {
     return this.findByReference(provider, reference);
   }

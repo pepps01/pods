@@ -1,4 +1,18 @@
 import {
+  Accepted,
+  MediaItem,
+  MediaUpload,
+  RefundResult,
+  StoryStats,
+  type AnalyticsBatch,
+  type ChangePasswordRequest,
+  type MediaKind,
+  type ProfileUpdate,
+  type PushTokenRequest,
+  type RefundRequest,
+  type ResetPasswordRequest,
+} from '@pods/contracts';
+import {
   AdminPaymentList,
   AdminWithdrawalList,
   BankList,
@@ -182,6 +196,39 @@ export function createApiClient(opts: ApiClientOptions) {
         request('POST', '/auth/logout', NoContent, refreshToken ? { refreshToken } : {}),
     },
     me: (init?: RequestInit) => request('GET', '/me', MeResponse, undefined, init),
+    /** Stable URL of a public image (avatar or cover). Safe to put in <img src>. */
+    mediaUrl: (id: string) => `${opts.baseUrl}/media/${id}`,
+    account: {
+      verifyEmail: (token: string) => request('POST', '/auth/verify-email', MeResponse, { token }),
+      resendVerification: () => request('POST', '/me/verify-email/resend', Accepted, {}),
+      forgotPassword: (email: string) => request('POST', '/auth/password/forgot', Accepted, { email }),
+      resetPassword: (body: ResetPasswordRequest) => request('POST', '/auth/password/reset', Accepted, body),
+      /** Signs other devices out; this one gets a fresh session. */
+      changePassword: (body: ChangePasswordRequest) => request('POST', '/me/password', AuthResponse, body),
+      updateProfile: (body: ProfileUpdate) => request('PATCH', '/me/profile', MeResponse, body),
+      /** Needs a verified email. Returns a new session with the creator role. */
+      becomeCreator: () => request('POST', '/me/creator', AuthResponse, {}),
+      exportData: (init?: RequestInit) => request('GET', '/me/export', z.record(z.string(), z.unknown()), undefined, init),
+      remove: (password: string) => request('DELETE', '/me', NoContent, { password }),
+      registerPush: (body: PushTokenRequest) => request('PUT', '/me/push-tokens', NoContent, body),
+      unregisterPush: (token: string) => request('DELETE', '/me/push-tokens', NoContent, { token }),
+    },
+    media: {
+      createUpload: (body: { kind: MediaKind; contentType: 'image/jpeg' | 'image/png' | 'image/webp'; bytes: number }) =>
+        request('POST', '/media/uploads', MediaUpload, body),
+      complete: (id: string) => request('POST', `/media/${id}/complete`, MediaItem, {}),
+      /** Upload in one call: ask for a URL, PUT the bytes straight to storage, then confirm. */
+      upload: async (kind: MediaKind, file: Blob, contentType: 'image/jpeg' | 'image/png' | 'image/webp') => {
+        const ticket = await request('POST', '/media/uploads', MediaUpload, { kind, contentType, bytes: file.size });
+        const put = await doFetch(ticket.uploadUrl, { method: 'PUT', headers: ticket.headers, body: file });
+        if (!put.ok) throw new ApiError(put.status, 'upload_failed', 'The image could not be uploaded. Try again.');
+        return request('POST', `/media/${ticket.id}/complete`, MediaItem, {});
+      },
+    },
+    analytics: {
+      /** Fire-and-forget reader events. */
+      send: (body: AnalyticsBatch) => request('POST', '/analytics/events', z.object({ accepted: z.number() }), body),
+    },
     /** Reading history: `reading` = unfinished (Continue reading), `history` = everything. */
     library: (q: Partial<LibraryQuery> = {}, init?: RequestInit) =>
       request('GET', `/me/library${qs(q)}`, LibraryList, undefined, init),
@@ -264,6 +311,7 @@ export function createApiClient(opts: ApiClientOptions) {
         request('GET', `/studio/stories${qs(q)}`, StudioStoryList, undefined, init),
       story: (id: string, init?: RequestInit) =>
         request('GET', `/studio/stories/${id}`, StudioStoryDetail, undefined, init),
+      stats: (id: string, init?: RequestInit) => request('GET', `/studio/stories/${id}/stats`, StoryStats, undefined, init),
     },
     earnings: {
       summary: (init?: RequestInit) => request('GET', '/studio/earnings/summary', EarningsSummary, undefined, init),
@@ -331,6 +379,7 @@ export function createApiClient(opts: ApiClientOptions) {
         retryWithdrawal: (id: string) => request('POST', `/admin/withdrawals/${id}/retry`, Withdrawal, {}),
         reconciliation: (init?: RequestInit) => request('GET', '/admin/reconciliation', ReconciliationLatest, undefined, init),
         runReconciliation: () => request('POST', '/admin/reconciliation', ReconciliationReport, {}),
+        refund: (id: string, body: RefundRequest) => request('POST', `/admin/payments/${id}/refund`, RefundResult, body),
       },
       auditLog: (q: Partial<AuditLogQuery> = {}, init?: RequestInit) =>
         request('GET', `/admin/audit-log${qs(q)}`, AuditLogList, undefined, init),

@@ -16,6 +16,8 @@ export interface Story {
   /** Set on first publish, then never changes. */
   slug: string | null;
   coverColor: string;
+  /** A finished `cover` upload, shown instead of the colour. */
+  coverMediaId: string | null;
   status: StoryStatus;
   category: StoryCategoryRef | null;
   tags: string[];
@@ -52,7 +54,7 @@ export interface NewStory {
 }
 
 export type StoryPatch = Partial<
-  Pick<Story, 'title' | 'coverColor' | 'status' | 'slug' | 'scheduledAt' | 'publishedAt' | 'access' | 'priceMinor' | 'freeSegments'>
+  Pick<Story, 'title' | 'coverColor' | 'coverMediaId' | 'status' | 'slug' | 'scheduledAt' | 'publishedAt' | 'access' | 'priceMinor' | 'freeSegments'>
 >;
 
 export interface StoryListFilter {

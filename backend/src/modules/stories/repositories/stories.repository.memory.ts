@@ -110,6 +110,7 @@ export class InMemoryStoriesRepository implements StoriesRepository {
       title: input.title,
       slug: null,
       coverColor: '#1F3A5F',
+      coverMediaId: null,
       status: 'draft',
       categoryId: null,
       tags: [],

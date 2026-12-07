@@ -17,6 +17,7 @@ export class InMemorySegmentsRepository implements SegmentsRepository {
       position,
       body: d.body,
       linkUrl: d.linkUrl ?? null,
+      mediaId: d.mediaId ?? null,
       charCount: d.body.length,
     }));
     this.items = [...others, ...next];

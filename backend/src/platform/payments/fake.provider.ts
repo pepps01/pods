@@ -124,4 +124,11 @@ export class FakeProvider implements PaymentProvider {
   async fetchTransfer(reference: string) {
     return this.transfers.get(reference) ?? null;
   }
+
+  readonly refunds: { reference: string; amountMinor: bigint }[] = [];
+
+  async refund(reference: string, amountMinor: bigint) {
+    this.refunds.push({ reference, amountMinor });
+    return { status: 'processed' as const };
+  }
 }

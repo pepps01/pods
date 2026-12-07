@@ -7,6 +7,7 @@ import { DbModule } from './db/db.module';
 import { MailModule } from './mail/mail.module';
 import { MqModule } from './mq/mq.module';
 import { PaymentsPlatformModule } from './payments/payments.module';
+import { PushModule } from './push/push.module';
 import { RedisModule } from './redis/redis.module';
 import { StorageModule } from './storage/storage.module';
 
@@ -29,6 +30,7 @@ const env = loadEnv();
     MqModule,
     StorageModule,
     MailModule,
+    PushModule,
     PaymentsPlatformModule,
     AuthPlatformModule,
   ],

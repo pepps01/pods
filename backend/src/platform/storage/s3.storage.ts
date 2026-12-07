@@ -28,12 +28,12 @@ export class S3Storage implements StoragePort {
     return v === 'public' ? this.env.S3_PUBLIC_BUCKET : this.env.S3_PRIVATE_BUCKET;
   }
 
-  async presignUpload(key: string, contentType: string, visibility: Visibility): Promise<PresignedUpload> {
+  async presignUpload(key: string, contentType: string, visibility: Visibility, bytes?: number): Promise<PresignedUpload> {
     const ttl = 300;
     const url = await getSignedUrl(
       this.s3,
-      new PutObjectCommand({ Bucket: this.bucket(visibility), Key: key, ContentType: contentType }),
-      { expiresIn: ttl },
+      new PutObjectCommand({ Bucket: this.bucket(visibility), Key: key, ContentType: contentType, ContentLength: bytes }),
+      { expiresIn: ttl, signableHeaders: new Set(['content-type', 'content-length']) },
     );
     return { url, key, expiresAt: new Date(Date.now() + ttl * 1000) };
   }

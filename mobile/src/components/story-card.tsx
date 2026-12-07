@@ -1,6 +1,7 @@
 import { formatMoney, type ReadingPosition, type StoryCard as Card } from '@pods/contracts';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { api } from '@/lib/api';
 import { colors, fonts, radius } from '../theme';
 
 export const openStory = (s: Pick<Card, 'id' | 'slug'>) => router.push(`/s/${s.slug ?? s.id}`);
@@ -25,6 +26,7 @@ export function StoryCard({ story, progress, width }: { story: Card; progress?: 
       style={({ pressed }) => [{ width, gap: 8 }, pressed && { opacity: 0.85 }]}
     >
       <View style={[styles.cover, { backgroundColor: story.coverColor }]}>
+        {story.coverMediaId && <Image source={{ uri: api.mediaUrl(story.coverMediaId) }} style={StyleSheet.absoluteFill} resizeMode="cover" />}
         <View style={styles.shade} />
         {price && (
           <View style={styles.price} importantForAccessibility="no-hide-descendants">

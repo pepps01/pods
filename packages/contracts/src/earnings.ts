@@ -71,7 +71,7 @@ export type StoryEarnings = z.infer<typeof StoryEarnings>;
 export const StoryEarningsList = z.object({ items: z.array(StoryEarnings) });
 export type StoryEarningsList = z.infer<typeof StoryEarningsList>;
 
-export const TransactionType = z.enum(['sale', 'tip', 'withdrawal', 'withdrawal_returned']);
+export const TransactionType = z.enum(['sale', 'tip', 'withdrawal', 'withdrawal_returned', 'refund']);
 export type TransactionType = z.infer<typeof TransactionType>;
 
 export const WithdrawalStatus = z.enum(['requested', 'processing', 'paid', 'failed']);

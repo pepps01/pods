@@ -52,7 +52,7 @@ export class DrizzleDiscoveryRepository implements DiscoveryRepository {
   async findProfile(by: { username: string } | { id: string }, tx?: Tx): Promise<ProfileRecord | null> {
     const match = 'username' in by ? sql`p.username = ${by.username.toLowerCase()}` : sql`u.id = ${by.id}`;
     const [row] = await this.rows<ProfileRecord>(
-      sql`select ${CREATOR_COLUMNS}, u.role, u.created_at as "createdAt",
+      sql`select ${CREATOR_COLUMNS}, u.role, u.created_at as "createdAt", p.avatar_media_id as "avatarMediaId",
             (select count(*) from follows f where f.follower_id = u.id)::int as "followingCount"
           from users u join user_profiles p on p.user_id = u.id
           where ${match} and u.status = 'active' and u.deleted_at is null limit 1`,

@@ -90,7 +90,7 @@ export class DrizzleEarningsRepository implements EarningsRepository {
       })
       .from(ledgerEntries)
       .innerJoin(wallets, eq(wallets.id, ledgerEntries.walletId))
-      .leftJoin(payments, and(inArray(ledgerEntries.refType, SALE_REFS), eq(payments.id, ledgerEntries.refId)))
+      .leftJoin(payments, and(inArray(ledgerEntries.refType, [...SALE_REFS, 'refund']), eq(payments.id, ledgerEntries.refId)))
       .leftJoin(stories, eq(stories.id, payments.storyId))
       .leftJoin(userProfiles, eq(userProfiles.userId, payments.userId))
       .leftJoin(withdrawals, and(inArray(ledgerEntries.refType, ['withdrawal', 'withdrawal_reversal']), eq(withdrawals.id, ledgerEntries.refId)))
@@ -98,7 +98,7 @@ export class DrizzleEarningsRepository implements EarningsRepository {
       .where(
         and(
           eq(ledgerEntries.walletId, walletId),
-          inArray(ledgerEntries.refType, [...SALE_REFS, 'withdrawal', 'withdrawal_reversal']),
+          inArray(ledgerEntries.refType, [...SALE_REFS, 'withdrawal', 'withdrawal_reversal', 'refund']),
           after
             ? or(lt(ledgerEntries.createdAt, after.at), and(eq(ledgerEntries.createdAt, after.at), lt(ledgerEntries.id, after.id)))
             : undefined,
@@ -108,7 +108,15 @@ export class DrizzleEarningsRepository implements EarningsRepository {
       .limit(limit);
     return rows.map((r) => {
       const type =
-        r.e.refType === 'purchase' ? 'sale' : r.e.refType === 'tip' ? 'tip' : r.e.refType === 'withdrawal' ? 'withdrawal' : 'withdrawal_returned';
+        r.e.refType === 'purchase'
+          ? 'sale'
+          : r.e.refType === 'tip'
+            ? 'tip'
+            : r.e.refType === 'refund'
+              ? 'refund'
+              : r.e.refType === 'withdrawal'
+                ? 'withdrawal'
+                : 'withdrawal_returned';
       return {
         id: r.e.id,
         type,

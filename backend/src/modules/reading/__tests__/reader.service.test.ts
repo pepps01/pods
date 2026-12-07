@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NotFoundError, ValidationError } from '../../../platform/http/app-error';
 import type { MqService } from '../../../platform/mq/mq.service';
-import { actor, fakeUow } from '../../__tests__/fakes';
+import { actor, fakeMedia, fakeUow } from '../../__tests__/fakes';
 import { InMemoryCategoriesRepository } from '../../categories/repositories/categories.repository.memory';
 import { CategoriesService } from '../../categories/services/categories.service';
 import { InMemorySegmentsRepository } from '../../stories/repositories/segments.repository.memory';
@@ -41,10 +41,11 @@ describe('ReaderService', () => {
       fakeUow,
       new CategoriesService(new InMemoryCategoriesRepository([])),
       { publish: () => true } as unknown as MqService,
+      fakeMedia(),
     );
     engagement = new InMemoryEngagementRepository(stories);
     paid = new InMemoryPaymentsRepository();
-    reader = new ReaderService(stories, segments, reading, engagement, new EntitlementsService(paid));
+    reader = new ReaderService(stories, segments, reading, engagement, new EntitlementsService(paid), fakeMedia());
   });
 
   const published = async (title = 'The Long Rain', bodies = ['One.', 'Two.', 'Three.', 'Four.']) => {

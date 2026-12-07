@@ -11,6 +11,7 @@ export interface CreatorSummary {
 
 export interface ProfileRecord extends CreatorSummary {
   role: 'reader' | 'creator' | 'admin';
+  avatarMediaId: string | null;
   followingCount: number;
   createdAt: Date;
 }

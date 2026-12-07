@@ -8,3 +8,4 @@ export * from './reading';
 export * from './discovery';
 export * from './social';
 export * from './money';
+export * from './account';

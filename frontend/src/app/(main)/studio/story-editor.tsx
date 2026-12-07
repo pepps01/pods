@@ -18,12 +18,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { browserApi } from '@/lib/browser-api';
+import { IMAGE_ACCEPT, type ImageType, imageProblem, mediaSrc } from '@/lib/media';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { PricingPanel } from './pricing-panel';
 import { StoryPreview } from './story-preview';
 import { StatusBadge } from './studio-ui';
 
-type Seg = { key: string; id?: string; body: string; linkUrl: string | null; showLink?: boolean };
+type Seg = {
+  key: string;
+  id?: string;
+  body: string;
+  linkUrl: string | null;
+  showLink?: boolean;
+  mediaId?: string | null;
+  /** For display only: a signed link from the API, or a local preview after upload. */
+  imageUrl?: string | null;
+};
 type Meta = { title: string; coverColor: string; categoryId: string | null; tags: string[] };
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 type Problem = { message: string; fields?: Record<string, string[]> };
@@ -68,7 +78,7 @@ export function StoryEditor({
     tags: initial?.tags ?? [],
   });
   const [segs, setSegs] = useState<Seg[]>(() =>
-    (initial?.segments ?? []).map((s) => ({ key: newKey(), id: s.id, body: s.body, linkUrl: s.linkUrl })),
+    (initial?.segments ?? []).map((s) => ({ key: newKey(), id: s.id, body: s.body, linkUrl: s.linkUrl, mediaId: s.mediaId, imageUrl: s.imageUrl })),
   );
 
   // ── Editing UI ─────────────────────────────────────────────────────────
@@ -148,7 +158,7 @@ export function StoryEditor({
       });
       return false;
     }
-    const input = sending.map((s) => ({ id: idOf(s), body: s.body.trim(), linkUrl: s.linkUrl || null }));
+    const input = sending.map((s) => ({ id: idOf(s), body: s.body.trim(), linkUrl: s.linkUrl || null, mediaId: s.mediaId ?? null }));
 
     setSave('saving');
     try {
@@ -276,6 +286,69 @@ export function StoryEditor({
 
   const updateSeg = (key: string, patch: Partial<Seg>) =>
     changeSegs((prev) => prev.map((s) => (s.key === key ? { ...s, ...patch } : s)));
+
+  // ── Images ─────────────────────────────────────────────────────────────
+  const segFile = useRef<HTMLInputElement>(null);
+  const segTarget = useRef<string | null>(null);
+  const coverFile = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [coverMediaId, setCoverMediaId] = useState<string | null>(initial?.coverMediaId ?? null);
+  const [imageError, setImageError] = useState<string | null>(null);
+
+  const pickSegImage = (key: string) => {
+    segTarget.current = key;
+    segFile.current?.click();
+  };
+
+  const onSegImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const key = segTarget.current;
+    e.target.value = '';
+    if (!file || !key) return;
+    const bad = imageProblem(file);
+    if (bad) return setImageError(bad);
+    setImageError(null);
+    setUploading(key);
+    try {
+      const m = await browserApi.media.upload('segment', file, file.type as ImageType);
+      updateSeg(key, { mediaId: m.id, imageUrl: URL.createObjectURL(file) });
+    } catch (err) {
+      setImageError(problemOf(err).message);
+    }
+    setUploading(null);
+  };
+
+  /** Covers are saved straight away (the draft is saved first if it is new). */
+  const onCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const bad = imageProblem(file);
+    if (bad) return setImageError(bad);
+    setImageError(null);
+    setUploading('cover');
+    try {
+      if (!(await flush()) || !latest.current.storyId) throw new Error('Add a title or some text first, so the draft can be saved.');
+      const m = await browserApi.media.upload('cover', file, file.type as ImageType);
+      await browserApi.stories.update(latest.current.storyId, { coverMediaId: m.id });
+      setCoverMediaId(m.id);
+    } catch (err) {
+      setImageError(err instanceof Error && !(err instanceof ApiError) ? err.message : problemOf(err).message);
+    }
+    setUploading(null);
+  };
+
+  const removeCover = async () => {
+    if (!latest.current.storyId) return;
+    setUploading('cover');
+    try {
+      await browserApi.stories.update(latest.current.storyId, { coverMediaId: null });
+      setCoverMediaId(null);
+    } catch (err) {
+      setImageError(problemOf(err).message);
+    }
+    setUploading(null);
+  };
 
   const move = (i: number, dir: -1 | 1) =>
     changeSegs((prev) => {
@@ -566,6 +639,23 @@ export function StoryEditor({
                         className="w-full resize-y bg-transparent text-[16px] leading-[1.6] outline-none"
                       />
                     </label>
+                    {s.mediaId && (
+                      <div className="relative">
+                        {s.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={s.imageUrl} alt={`Segment ${i + 1} image`} className="max-h-64 w-full rounded-xl object-cover" />
+                        ) : (
+                          <div className="flex h-24 items-center justify-center rounded-xl bg-chip text-[13px] text-muted">Image attached</div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => updateSeg(s.key, { mediaId: null, imageUrl: null })}
+                          className="absolute right-2 top-2 rounded-full bg-ink/80 px-3 py-1 text-[12px] font-bold text-white"
+                        >
+                          Remove image
+                        </button>
+                      </div>
+                    )}
                     {(s.showLink || s.linkUrl) && (
                       <label className="flex items-center gap-2 text-[13px]">
                         <span className="font-semibold text-muted">Link</span>
@@ -594,6 +684,11 @@ export function StoryEditor({
                       {!s.showLink && !s.linkUrl && (
                         <SegButton onClick={() => updateSeg(s.key, { showLink: true })}>Add link</SegButton>
                       )}
+                      {!s.mediaId && (
+                        <SegButton onClick={() => pickSegImage(s.key)} disabled={uploading === s.key}>
+                          {uploading === s.key ? 'Uploading…' : 'Add image'}
+                        </SegButton>
+                      )}
                       <SegButton onClick={() => insertAfter(i)}>Add below</SegButton>
                       <SegButton onClick={() => remove(i)} danger>
                         Delete
@@ -613,7 +708,13 @@ export function StoryEditor({
               </li>
             </ol>
           )}
-          <p className="text-[12px] text-muted">Images on segments and cover photos arrive with media uploads.</p>
+          <input ref={segFile} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={onSegImage} />
+          {imageError && (
+            <p role="alert" className="text-[13px] font-semibold text-ember-text">
+              {imageError}
+            </p>
+          )}
+          <p className="text-[12px] text-muted">JPEG, PNG or WebP, up to 5 MB. Images on paid segments are only shown to readers who unlocked them.</p>
         </section>
 
         {/* Side panel */}
@@ -711,6 +812,14 @@ export function StoryEditor({
                     {copied ? 'Link copied' : 'Copy share link'}
                   </button>
                 )}
+                {status === 'published' && storyId && (
+                  <Link
+                    href={`/studio/${storyId}/stats`}
+                    className="flex h-11 items-center justify-center rounded-full border border-line-strong text-sm font-bold no-underline"
+                  >
+                    See stats
+                  </Link>
+                )}
                 {live && (
                   <button
                     type="button"
@@ -738,8 +847,26 @@ export function StoryEditor({
 
           <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4">
             <h2 className="text-[15px] font-bold">Details</h2>
+            <div className="flex flex-col gap-2">
+              <span className="text-[13px] font-semibold text-muted">Cover photo</span>
+              {coverMediaId ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mediaSrc(coverMediaId)} alt="Cover" className="aspect-[3/4] w-32 rounded-xl object-cover" />
+              ) : null}
+              <div className="flex gap-3 text-[13px] font-bold">
+                <button type="button" onClick={() => coverFile.current?.click()} disabled={uploading === 'cover'} className="text-ember-text">
+                  {uploading === 'cover' ? 'Uploading…' : coverMediaId ? 'Change photo' : 'Add a photo'}
+                </button>
+                {coverMediaId && (
+                  <button type="button" onClick={removeCover} disabled={uploading === 'cover'} className="text-muted">
+                    Remove
+                  </button>
+                )}
+              </div>
+              <input ref={coverFile} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={onCover} />
+            </div>
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-[13px] font-semibold text-muted">Cover colour</legend>
+              <legend className="mb-2 text-[13px] font-semibold text-muted">{coverMediaId ? 'Colour (behind the photo)' : 'Cover colour'}</legend>
               <div className="flex flex-wrap gap-2">
                 {coverColors.map((c) => (
                   <button

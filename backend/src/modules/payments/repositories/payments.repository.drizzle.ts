@@ -50,6 +50,18 @@ export class DrizzlePaymentsRepository implements PaymentsRepository {
     return row ? toModel(row) : null;
   }
 
+  async lockById(id: string, tx: Tx) {
+    const [row] = await executor(this.db, tx).select().from(payments).where(eq(payments.id, id)).for('update');
+    return row ? toModel(row) : null;
+  }
+
+  async refundPurchase(paymentId: string, at: Date, tx: Tx) {
+    await executor(this.db, tx)
+      .update(purchases)
+      .set({ refundedAt: at })
+      .where(and(eq(purchases.paymentId, paymentId), isNull(purchases.refundedAt)));
+  }
+
   async markPaid(id: string, p: { providerFeeMinor: bigint | null; paidAt: Date; raw: unknown }, tx: Tx) {
     await executor(this.db, tx)
       .update(payments)

@@ -7,6 +7,7 @@ import { StoryCard, StoryGrid } from '@/components/story-card';
 import { publicApi, serverApi } from '@/lib/api';
 import { getSessionUser } from '@/lib/session';
 import { ProfileCounts } from './profile-counts';
+import { mediaSrc } from '@/lib/media';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,12 +48,21 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   return (
     <main className="flex flex-col gap-6 px-4 py-6 lg:px-0">
       <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-center">
-        <span
-          aria-hidden="true"
-          className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#2F5D50] text-2xl font-bold text-white ring-[3px] ring-ember ring-offset-2"
-        >
-          {initials}
-        </span>
+        {profile.avatarMediaId ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={mediaSrc(profile.avatarMediaId)}
+            alt=""
+            className="size-20 shrink-0 rounded-full object-cover ring-[3px] ring-ember ring-offset-2"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#2F5D50] text-2xl font-bold text-white ring-[3px] ring-ember ring-offset-2"
+          >
+            {initials}
+          </span>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="text-[28px] font-black leading-tight tracking-[-0.02em]">{profile.displayName}</h1>
           <p className="text-sm text-muted">@{profile.username}</p>

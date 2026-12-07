@@ -6,7 +6,8 @@ import * as SecureStore from 'expo-secure-store';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
+  Image,
+AccessibilityInfo,
   ActivityIndicator,
   Animated,
   AppState,
@@ -23,6 +24,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FollowButton } from '@/components/follow-button';
 import { Paywall, TipModal } from '@/components/payments';
 import { CommentsModal, ReportModal, StoryActions, useEngagement, type Sheet } from '@/components/story-social';
+import { track } from '@/lib/analytics';
 import { api, SITE_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/theme';
@@ -160,6 +162,22 @@ function Reader({
   // Auto-advance stops at the paywall.
   const running = auto && !paused && !held && !background && !sheet && !tipping && !!open;
   const duration = open ? readDurationMs(open.body.length) : 0;
+
+  // Reader events for the writer's stats, once per screen per visit.
+  const tracked = useRef(new Set<string>());
+  const segLocked = seg ? seg.locked : undefined;
+  useEffect(() => {
+    if (story.isOwner) return;
+    const once = (key: string, fire: () => void) => {
+      if (tracked.current.has(key)) return;
+      tracked.current.add(key);
+      fire();
+    };
+    once('open', () => track({ event: 'story_open', storyId: story.id }));
+    if (atEnd && total > 0) once('complete', () => track({ event: 'story_complete', storyId: story.id }));
+    else if (segLocked === true) once('paywall', () => track({ event: 'paywall_view', storyId: story.id }));
+    else if (segLocked === false) once(`seg:${index}`, () => track({ event: 'segment_view', storyId: story.id, segmentPosition: index }));
+  }, [index, atEnd, segLocked, story.id, story.isOwner, total]);
 
   const go = (to: number) => setIndex(Math.max(0, Math.min(total, to)));
   const next = () => go(index + 1);
@@ -412,9 +430,14 @@ function Reader({
             >
               <ScrollView contentContainerStyle={styles.segWrap}>
                 {open ? (
-                  <Text key={open.id} style={styles.segment} accessibilityLiveRegion="polite">
-                    {open.body}
-                  </Text>
+                  <View key={open.id} style={{ gap: 16 }}>
+                    {open.imageUrl && (
+                      <Image source={{ uri: open.imageUrl }} accessibilityIgnoresInvertColors style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 16 }} resizeMode="contain" />
+                    )}
+                    <Text style={styles.segment} accessibilityLiveRegion="polite">
+                      {open.body}
+                    </Text>
+                  </View>
                 ) : seg ? (
                   <Paywall
                     storyId={story.id}

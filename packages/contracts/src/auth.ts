@@ -45,6 +45,8 @@ export const MeResponse = z.object({
   username: z.string(),
   displayName: z.string(),
   bio: z.string().nullable(),
+  avatarMediaId: z.uuid().nullable(),
+  interests: z.array(z.string()),
   createdAt: z.iso.datetime(),
 });
 export type MeResponse = z.infer<typeof MeResponse>;

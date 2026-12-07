@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Avatar } from '@/components/avatar';
 import { Button, Card, s } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/theme';
@@ -17,20 +18,7 @@ export default function Profile() {
         ) : user ? (
           <>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <View
-                style={{
-                  width: 60,
-                  height: 60,
-                  borderRadius: 30,
-                  backgroundColor: '#2F5D50',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontFamily: fonts.bold, fontSize: 20, color: colors.surface }}>
-                  {user.displayName.slice(0, 2).toUpperCase()}
-                </Text>
-              </View>
+              <Avatar name={user.displayName} mediaId={user.avatarMediaId} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.black, fontSize: 22, color: colors.ink }}>{user.displayName}</Text>
                 <Text style={s.muted}>
@@ -38,9 +26,17 @@ export default function Profile() {
                 </Text>
               </View>
             </Card>
-            <Card>
-              <Text style={s.body}>Editing your profile and switching on creator mode arrive with the rest of M1.</Text>
-            </Card>
+            {!user.emailVerified && (
+              <Card>
+                <Text style={s.body}>Confirm your email to publish stories and receive earnings. Check your inbox, or send the link again in Account.</Text>
+              </Card>
+            )}
+            {user.bio ? (
+              <Card>
+                <Text style={s.body}>{user.bio}</Text>
+              </Card>
+            ) : null}
+            <Button label="Edit account" onPress={() => router.push('/settings')} />
             <Button label="View public profile" variant="secondary" onPress={() => router.push(`/u/${user.username}`)} />
             <Button label="Sign out" variant="secondary" onPress={logout} />
           </>

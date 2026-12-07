@@ -13,7 +13,8 @@ export interface PresignedUpload {
 }
 
 export interface StoragePort {
-  presignUpload(key: string, contentType: string, visibility: Visibility): Promise<PresignedUpload>;
+  /** `bytes` is signed into the URL, so a different-sized upload is rejected by storage. */
+  presignUpload(key: string, contentType: string, visibility: Visibility, bytes?: number): Promise<PresignedUpload>;
   /** Short-lived URL for private (paid) media. */
   presignDownload(key: string, ttlSeconds?: number): Promise<string>;
   publicUrl(key: string): string;

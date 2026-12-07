@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../../platform/http/app-error';
 import type { MqService } from '../../../platform/mq/mq.service';
-import { actor, fakeUow, noLimits } from '../../__tests__/fakes';
+import { actor, fakeMedia, fakeUow, noLimits } from '../../__tests__/fakes';
 import { InMemoryCategoriesRepository } from '../../categories/repositories/categories.repository.memory';
 import { CategoriesService } from '../../categories/services/categories.service';
 import { InMemorySegmentsRepository } from '../../stories/repositories/segments.repository.memory';
@@ -18,6 +18,7 @@ import {
 import { CommentsService } from '../services/comments.service';
 import { EngagementService } from '../services/engagement.service';
 import { ModerationService } from '../services/moderation.service';
+import type { PushService } from '../services/push.service';
 import { NotificationsService } from '../services/notifications.service';
 import { ReportsService } from '../services/reports.service';
 
@@ -60,7 +61,7 @@ describe('social', () => {
     } as unknown as MqService;
     const segments = new InMemorySegmentsRepository();
     stories = new InMemoryStoriesRepository(segments, [], people);
-    writing = new StoriesService(stories, segments, fakeUow, new CategoriesService(new InMemoryCategoriesRepository([])), mq);
+    writing = new StoriesService(stories, segments, fakeUow, new CategoriesService(new InMemoryCategoriesRepository([])), mq, fakeMedia());
     engagementRepo = new InMemoryEngagementRepository(stories);
     commentsRepo = new InMemoryCommentsRepository(stories, people);
     notificationsRepo = new InMemoryNotificationsRepository();
@@ -74,7 +75,7 @@ describe('social', () => {
     } as unknown as UsersService;
     engagement = new EngagementService(engagementRepo, stories, mq);
     comments = new CommentsService(commentsRepo, stories, mq, noLimits);
-    notifications = new NotificationsService(notificationsRepo, commentsRepo, stories);
+    notifications = new NotificationsService(notificationsRepo, commentsRepo, stories, { notify: async () => undefined } as unknown as PushService);
     reports = new ReportsService(reportsRepo, stories, commentsRepo, users, noLimits);
     moderation = new ModerationService(reportsRepo, stories, commentsRepo);
   });

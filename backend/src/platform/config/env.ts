@@ -38,6 +38,10 @@ export const EnvSchema = z.object({
   MAIL_FROM: z.string().default('Pods <no-reply@pods.local>'),
   SMTP_URL: z.string().default('smtp://localhost:1025'),
 
+  /** `log` writes pushes to the log (development); `expo` sends them through Expo. */
+  PUSH_DRIVER: z.enum(['log', 'expo']).default('log'),
+  EXPO_ACCESS_TOKEN: z.string().optional(),
+
   /** `fake` completes payments on a local test page; never allowed in production. */
   PAYMENT_PROVIDER: z.enum(['fake', 'paystack']).default('fake'),
   PAYSTACK_SECRET_KEY: z.string().optional(),

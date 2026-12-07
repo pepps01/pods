@@ -4,6 +4,16 @@ export interface UserProfile {
   username: string;
   displayName: string;
   bio: string | null;
+  avatarMediaId: string | null;
+  interests: string[];
+}
+
+export interface ProfilePatch {
+  displayName?: string;
+  username?: string;
+  bio?: string | null;
+  avatarMediaId?: string | null;
+  interests?: string[];
 }
 
 /** A user account with its profile. Never carries the password hash. */

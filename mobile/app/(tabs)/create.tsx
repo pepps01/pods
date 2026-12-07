@@ -72,9 +72,10 @@ export default function Create() {
             <Text style={s.body}>
               {!user
                 ? 'Sign in with a creator account to write and publish stories.'
-                : 'Your account is a reader account, so writing is switched off. For now an admin can switch on creator mode for you; sign in again after the change.'}
+                : 'Your account is a reader account. Switch on creator mode in your account settings (confirm your email first).'}
             </Text>
             {!user && <Button label="Sign in" onPress={() => router.push('/login')} />}
+            {user && <Button label="Become a creator" onPress={() => router.push('/settings')} />}
           </Card>
         </View>
       </SafeAreaView>

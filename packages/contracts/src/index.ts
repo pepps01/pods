@@ -2,6 +2,7 @@ export * from './common.js';
 export * from './health.js';
 export * from './categories.js';
 export * from './auth.js';
+export * from './account.js';
 export * from './admin.js';
 export * from './payments.js';
 export * from './earnings.js';

@@ -47,6 +47,9 @@ The app calls the API on your computer's LAN address (port 4000), so the phone m
 |---|---|
 | http://localhost:3000 | Web app |
 | http://localhost:3000/studio | Studio: write, schedule and publish (creator or admin) |
+| http://localhost:3000/profile | Account: edit profile and photo, confirm email, become a creator, change password, download data, delete account |
+| http://localhost:3000/forgot-password | Password reset (the link arrives in Mailpit) |
+| http://localhost:3000/studio/<id>/stats | Story stats: readers, finishes, unlocks, where readers stop, readers per day |
 | http://localhost:3000/studio/earnings | Earnings: balances, bank account, withdrawals, per-story totals, activity |
 | http://localhost:3000/s/<slug> | Story reader (public link; shows preview cards when shared) |
 | http://localhost:3000/library | Library: Reading, Saved and History |
@@ -59,6 +62,15 @@ The app calls the API on your computer's LAN address (port 4000), so the phone m
 | http://localhost:4000/api/v1/health | API health (200 when DB, Redis and RabbitMQ are up) |
 | http://localhost:8025 | Mailpit inbox (all dev email) |
 | http://localhost:15672 | RabbitMQ console (pods / pods) |
+
+### Accounts, images, push and stats
+
+- **Email links:** sign-up sends a confirmation link and "Forgot password?" sends a reset link; both arrive in Mailpit (http://localhost:8025). Readers become creators themselves from their profile once the email is confirmed.
+- **Images:** avatars, story covers and segment images are uploaded straight from the browser or phone to storage with a short-lived signed URL, up to 5 MB (JPEG, PNG, WebP). Covers and avatars are public (`/api/v1/media/<id>` redirects to them); segment images are private and only shown to readers who may read that segment. Browser uploads need CORS on the buckets (allow `PUT` from `http://localhost:3000`).
+- **Push:** the app registers its Expo push token after sign-in. With `PUSH_DRIVER=log` (the default) pushes are only written to the API log; `PUSH_DRIVER=expo` sends them. Real pushes need a development build with an EAS project id (`eas init`), not Expo Go.
+- **Stats:** readers' devices send batched events (open, each screen, paywall, finish); writers see them on the story's stats page.
+- **Refunds:** Admin → Payments → Refund… reverses a sale in the ledger, removes the reader's access and asks the provider to refund. It is refused if the writer has already withdrawn the money.
+- **Deep links:** `pods://` links and, once the domain is live, `https://pods.ng/s/…`, `/u/…`, `/verify-email` and `/reset-password` open the app. The web serves `/.well-known/apple-app-site-association` (`APPLE_TEAM_ID`) and `/.well-known/assetlinks.json` (`ANDROID_CERT_SHA256`).
 
 ### Payments
 
@@ -78,4 +90,10 @@ Each module in `backend/src/modules/<name>/` has `controllers/ → services/ →
 
 ```sh
 pnpm lint && pnpm typecheck && pnpm test
+pnpm --filter @pods/api openapi        # regenerate docs/openapi.json (CI fails if it is stale)
+pnpm --filter @pods/e2e e2e:install    # once: Playwright's Chromium
+pnpm --filter @pods/e2e e2e            # end-to-end, against the running stack (fake payments)
+k6 run infra/loadtest/feed-reader.js   # load test (see infra/loadtest/README.md)
 ```
+
+Security notes and open items: [docs/SECURITY.md](docs/SECURITY.md). AWS Terraform skeleton (not applied): [infra/terraform](infra/terraform).

@@ -167,6 +167,11 @@ export class PaystackProvider implements PaymentProvider {
     return toTransfer(`transfer.${d.status}`, { ...d, reference: d.reference ?? input.reference });
   }
 
+  async refund(reference: string, amountMinor: bigint) {
+    const d = await this.call<{ status?: string }>('POST', '/refund', { transaction: reference, amount: Number(amountMinor) });
+    return { status: d.status === 'processed' ? ('processed' as const) : ('pending' as const) };
+  }
+
   async fetchTransfer(reference: string) {
     try {
       const d = await this.call<PaystackTransfer>('GET', `/transfer/verify/${encodeURIComponent(reference)}`);

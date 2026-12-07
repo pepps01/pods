@@ -20,6 +20,7 @@ export const PublicProfile = CreatorCard.extend({
   /** Null for anonymous visitors. */
   isFollowing: z.boolean().nullable(),
   isSelf: z.boolean(),
+  avatarMediaId: z.uuid().nullable(),
   joinedAt: z.iso.datetime(),
 });
 export type PublicProfile = z.infer<typeof PublicProfile>;

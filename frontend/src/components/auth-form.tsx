@@ -90,6 +90,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
         mode === 'signup' ? 'At least 10 characters' : undefined,
       )}
 
+      {mode === 'login' && (
+        <Link href="/forgot-password" className="-mt-2 self-end text-[13px] font-bold text-ember-text">
+          Forgot password?
+        </Link>
+      )}
+
       {error && (
         <p role="alert" className="rounded-tile bg-ember-soft px-4 py-3 text-sm font-semibold text-ember-deep">
           {error}

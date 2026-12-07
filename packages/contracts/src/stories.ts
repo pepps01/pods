@@ -27,6 +27,8 @@ export const SegmentInput = z.object({
     .min(1, 'A segment is empty')
     .max(SEGMENT_MAX_CHARS, `Segments can be up to ${SEGMENT_MAX_CHARS} characters`),
   linkUrl: z.url({ protocol: /^https?$/ }).max(500).nullable().optional(),
+  /** A finished `segment` image upload of yours. */
+  mediaId: z.uuid().nullable().optional(),
 });
 export type SegmentInput = z.infer<typeof SegmentInput>;
 
@@ -39,6 +41,9 @@ export const SegmentResponse = z.object({
   position: z.number().int(),
   body: z.string(),
   linkUrl: z.string().nullable(),
+  mediaId: z.uuid().nullable(),
+  /** Short-lived link to the segment image (private storage). */
+  imageUrl: z.string().nullable(),
   charCount: z.number().int(),
 });
 export type SegmentResponse = z.infer<typeof SegmentResponse>;
@@ -61,6 +66,8 @@ export const StoryUpdate = z
   .object({
     title: StoryTitle,
     coverColor: CoverColor,
+    /** A finished `cover` upload of yours, or null for the colour only. */
+    coverMediaId: z.uuid().nullable(),
     categoryId: z.uuid().nullable(),
     tags: z.array(TagName).max(MAX_TAGS, `Up to ${MAX_TAGS} tags`),
     pricing: StoryPricingInput,
@@ -79,6 +86,7 @@ export const StudioStory = z.object({
   slug: z.string().nullable(),
   status: StoryStatus,
   coverColor: z.string(),
+  coverMediaId: z.uuid().nullable(),
   category: CategoryResponse.nullable(),
   tags: z.array(z.string()),
   segmentCount: z.number().int(),

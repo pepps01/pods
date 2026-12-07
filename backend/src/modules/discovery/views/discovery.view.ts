@@ -37,6 +37,7 @@ export const toProfileView = (v: ProfileView): PublicProfile =>
     isCreator: v.isCreator,
     isFollowing: v.isFollowing,
     isSelf: v.isSelf,
+    avatarMediaId: v.profile.avatarMediaId,
     joinedAt: v.profile.createdAt.toISOString(),
   });
 

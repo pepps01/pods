@@ -16,3 +16,58 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: OpenAPI spec is up to date
+        run: |
+          pnpm --filter @pods/api openapi
+          git diff --exit-code docs/openapi.json || (echo "docs/openapi.json is stale: run pnpm --filter @pods/api openapi" && exit 1)
+
+  e2e:
+    needs: check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: pods, POSTGRES_PASSWORD: pods, POSTGRES_DB: pods }
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U pods" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+      rabbitmq:
+        image: rabbitmq:4-management
+        ports: ['5672:5672']
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
+    env:
+      DATABASE_URL: postgres://pods:pods@localhost:5433/pods
+      REDIS_URL: redis://localhost:6379
+      RABBITMQ_URL: amqp://guest:guest@localhost:5672
+      JWT_SECRET: ci-only-secret-ci-only-secret-0000000
+      PAYMENT_PROVIDER: fake
+      EARNINGS_PENDING_DAYS: '0'
+      WEB_ORIGIN: http://localhost:3000
+      API_URL: http://localhost:4000/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm db:migrate && pnpm db:seed
+      - name: Start API, worker and web
+        run: |
+          (cd backend && node dist/main.js > ../api.log 2>&1 &)
+          (cd backend && node dist/worker.js > ../worker.log 2>&1 &)
+          (cd frontend && pnpm start > ../web.log 2>&1 &)
+          npx wait-on -t 120000 http://localhost:4000/api/v1/health http://localhost:3000
+      - run: pnpm --filter @pods/e2e e2e:install
+      - run: pnpm --filter @pods/e2e e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            e2e/playwright-report
+            *.log

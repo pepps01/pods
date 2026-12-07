@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MediaModule } from '../media/media.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { SocialModule } from '../social/social.module';
 import { StoriesModule } from '../stories/stories.module';
@@ -11,7 +12,7 @@ import { ReaderService } from './services/reader.service';
 
 /** The story reader, reading progress and the latest-stories feed (M3). */
 @Module({
-  imports: [StoriesModule, SocialModule, PaymentsModule],
+  imports: [StoriesModule, SocialModule, PaymentsModule, MediaModule],
   controllers: [ReaderController, FeedController, ProgressController],
   providers: [ReaderService, { provide: READING_REPOSITORY, useClass: DrizzleReadingRepository }],
 })

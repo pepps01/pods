@@ -2,6 +2,7 @@ import { formatMoney, PaymentKind, PaymentStatus } from '@pods/contracts';
 import Link from 'next/link';
 import { serverApi } from '@/lib/api';
 import { Badge, Card, formatDate, PageHeader } from '../ui';
+import { RefundPayment } from './refund-payment';
 import { RunReconciliation } from './run-reconciliation';
 
 export const metadata = { title: 'Payments' };
@@ -13,6 +14,7 @@ const FILTERS = [
   { label: 'Paid', status: 'succeeded' },
   { label: 'Started', status: 'initiated' },
   { label: 'Failed', status: 'failed' },
+  { label: 'Refunded', status: 'refunded' },
 ] as const;
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -178,6 +180,11 @@ export default async function AdminPaymentsPage({
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>
+                    {p.status === 'succeeded' && (
+                      <div className="pt-2">
+                        <RefundPayment id={p.id} amountMinor={p.amountMinor} currency={p.currency} />
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 font-mono text-[11px] text-muted">
                     {p.reference}
