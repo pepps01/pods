@@ -1,0 +1,9 @@
+packages:
+  - backend
+  - frontend
+  - mobile
+  - packages/*
+
+allowBuilds:
+  '@swc/core': true
+  esbuild: true

@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@pods/tokens/tokens.css';
+
+@theme {
+  --font-sans: var(--font-lato), system-ui, sans-serif;
+}
+
+/* The app is light-only for now; the reader has its own dark "night" surface. */
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a:hover {
+  color: var(--color-ember-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reader: each new segment fades in (the reduced-motion rule above shortens it to nothing). */
+@keyframes podsIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

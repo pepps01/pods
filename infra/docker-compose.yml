@@ -1,0 +1,61 @@
+# Local development dependencies. Production equivalents: RDS, ElastiCache,
+# Amazon MQ / CloudAMQP, S3 and the chosen email provider (see docs/PROVIDERS.md).
+name: pods
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pods
+      POSTGRES_PASSWORD: pods
+      POSTGRES_DB: pods
+    ports: ['5433:5432'] # 5433 on the host: 5432 is often taken by a local Postgres
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pods']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: pods
+      RABBITMQ_DEFAULT_PASS: pods
+    ports: ['5672:5672', '15672:15672'] # 15672 = management UI
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      retries: 10
+
+  s3: # S3-compatible object storage (SeaweedFS; MinIO no longer publishes free images)
+    image: chrislusf/seaweedfs:latest
+    command: server -s3 -s3.port=9000 -dir=/data
+    ports: ['9000:9000']
+    volumes: [s3-data:/data]
+
+  s3-init: # creates the media buckets once storage is up
+    image: amazon/aws-cli:latest
+    depends_on: [s3]
+    environment:
+      AWS_ACCESS_KEY_ID: pods
+      AWS_SECRET_ACCESS_KEY: pods-secret
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: >
+      /bin/sh -c "
+      for i in 1 2 3 4 5 6 7 8 9 10; do aws --endpoint-url http://s3:9000 s3 ls && break; sleep 3; done;
+      aws --endpoint-url http://s3:9000 s3 mb s3://pods-media-public || true;
+      aws --endpoint-url http://s3:9000 s3 mb s3://pods-media-private || true"
+
+  mailpit: # catches all outgoing email in dev
+    image: axllent/mailpit:latest
+    ports: ['1025:1025', '8025:8025'] # 8025 = web inbox
+volumes:
+  pg-data:
+  s3-data:

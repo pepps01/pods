@@ -1,0 +1,19 @@
+/* Pods design tokens for Tailwind v4. Keep in sync with src/index.ts (checked by tokens.test.ts). */
+@theme {
+  --color-ink: #121212;
+  --color-night: #0E0D0C;
+  --color-ember: #FF5A36;
+  --color-ember-text: #B8381A;
+  --color-ember-soft: #FFE3DB;
+  --color-ember-deep: #8F2A10;
+  --color-ground: #F5F4F1;
+  --color-surface: #FFFFFF;
+  --color-line: #E7E5E1;
+  --color-line-strong: #CFCBC4;
+  --color-muted: #6B6862;
+  --color-body: #3A3835;
+  --color-chip: #EDEBE7;
+
+  --radius-tile: 14px;
+  --radius-card: 20px;
+}
