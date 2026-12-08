@@ -33,6 +33,14 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   await app.listen(env.PORT, '0.0.0.0');
+
+  if (env.RUN_WORKER_IN_API) {
+    const { WorkerModule } = await import('./worker.module');
+    const worker = await NestFactory.createApplicationContext(WorkerModule, { bufferLogs: true });
+    worker.useLogger(worker.get(Logger));
+    worker.enableShutdownHooks();
+    worker.get(Logger).log('worker running inside the API process (RUN_WORKER_IN_API=true)');
+  }
 }
 
 void bootstrap();

@@ -12,6 +12,11 @@ export const EnvSchema = z.object({
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   APP_VERSION: z.string().default('dev'),
+  /**
+   * Also start the worker (queue consumers and scheduled jobs) inside the API process.
+   * For single-service hosts such as free tiers; normally the worker runs on its own.
+   */
+  RUN_WORKER_IN_API: bool,
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().default(900),

@@ -109,3 +109,7 @@ k6 run infra/loadtest/feed-reader.js   # load test (see infra/loadtest/README.md
 ```
 
 Security notes and open items: [docs/SECURITY.md](docs/SECURITY.md). AWS Terraform skeleton (not applied): [infra/terraform](infra/terraform).
+
+## Deploying
+
+Free test deployment (Vercel + Render + Neon + Upstash + CloudAMQP + R2 + Brevo, Paystack test mode): [docs/DEPLOY.md](docs/DEPLOY.md).
