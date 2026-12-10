@@ -1,6 +1,7 @@
 import { Global, Inject, Injectable, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { ENV, type Env } from '../config/config.module';
+import { createMemoryRedis } from './memory-redis';
 import { RateLimiter } from './rate-limiter';
 
 import { REDIS } from './redis.token';
@@ -31,8 +32,11 @@ export class RedisHealth implements OnApplicationShutdown {
     {
       provide: REDIS,
       inject: [ENV],
+      // No REDIS_URL: in-process store (single instance; see memory-redis.ts).
       useFactory: (env: Env) =>
-        new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2, enableOfflineQueue: false }),
+        env.REDIS_URL
+          ? new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2, enableOfflineQueue: false })
+          : createMemoryRedis(),
     },
     RedisHealth,
     RateLimiter,

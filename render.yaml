@@ -30,20 +30,20 @@ services:
       # The Vercel URL of the web app, e.g. https://pods-web.vercel.app
       - key: WEB_ORIGIN
         sync: false
-      # Neon (use the pooled connection string, with ?sslmode=require)
+      # Supabase Postgres, session pooler (IPv4), database "pods":
+      # postgres://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/pods
       - key: DATABASE_URL
         sync: false
-      # Upstash Redis (rediss://default:<password>@<host>:6379)
-      - key: REDIS_URL
-        sync: false
-      # CloudAMQP (amqps://...)
-      - key: RABBITMQ_URL
-        sync: false
-      # Cloudflare R2
+      # Two pools in one process (API + worker); keep well under the pooler's limit.
+      - key: PG_POOL_MAX
+        value: "4"
+      # REDIS_URL and RABBITMQ_URL are deliberately unset: one instance uses the
+      # in-process store and event bus. Set both before running more than one instance.
+      # Supabase Storage (S3 protocol)
       - key: S3_ENDPOINT
         sync: false
       - key: S3_REGION
-        value: auto
+        sync: false
       - key: S3_FORCE_PATH_STYLE
         value: "true"
       - key: S3_ACCESS_KEY_ID
@@ -54,15 +54,15 @@ services:
         value: pods-media-public
       - key: S3_PRIVATE_BUCKET
         value: pods-media-private
-      # Public URL of the public bucket, e.g. https://pub-xxxx.r2.dev
+      # https://<ref>.supabase.co/storage/v1/object/public/pods-media-public
       - key: MEDIA_CDN_URL
         sync: false
-      # Email over SMTP (Brevo free plan), e.g. smtp://<login>:<smtp-key>@smtp-relay.brevo.com:587
+      # Email over SMTP, e.g. Gmail with an app password:
+      # smtps://you%40gmail.com:<app-password>@smtp.gmail.com:465
       - key: MAIL_DRIVER
         value: smtp
       - key: SMTP_URL
         sync: false
-      # Must be a sender address verified with the email provider, e.g. "Pods <you@example.com>"
       - key: MAIL_FROM
         sync: false
       # Paystack test mode (the fake provider is refused in production)

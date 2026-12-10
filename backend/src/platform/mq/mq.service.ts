@@ -13,6 +13,7 @@ import {
   type RecoveringChannelModel,
 } from 'amqplib';
 import { ENV, type Env } from '../config/config.module';
+import { memoryBus } from './memory-bus';
 
 /** Topic exchange for domain events (story.published, payment.succeeded, ...). */
 export const EVENTS_EXCHANGE = 'pods.events';
@@ -41,8 +42,18 @@ export class MqService implements OnModuleInit, OnApplicationShutdown {
 
   constructor(@Inject(ENV) private readonly env: Env) {}
 
+  /** No RABBITMQ_URL: events go through the in-process bus (single instance, not durable). */
+  private get inMemory() {
+    return !this.env.RABBITMQ_URL;
+  }
+
   async onModuleInit() {
-    this.model = await connect(this.env.RABBITMQ_URL, {
+    if (this.inMemory) {
+      this.connected = true;
+      this.log.log('RABBITMQ_URL not set: using the in-process event bus');
+      return;
+    }
+    this.model = await connect(this.env.RABBITMQ_URL!, {
       recovery: {
         waitForConnect: false,
         setup: async (model: ChannelModel) => {
@@ -71,6 +82,11 @@ export class MqService implements OnModuleInit, OnApplicationShutdown {
 
   /** Publishes a persistent JSON event. Returns false when the broker is unavailable. */
   publish(routingKey: string, payload: unknown): boolean {
+    if (this.inMemory) {
+      return memoryBus.publish(routingKey, payload, (queue, err) =>
+        this.log.error(`consumer ${queue} failed: ${err instanceof Error ? err.message : String(err)}`),
+      );
+    }
     if (!this.channel || !this.connected) return false;
     return this.channel.publish(
       EVENTS_EXCHANGE,
@@ -82,6 +98,10 @@ export class MqService implements OnModuleInit, OnApplicationShutdown {
 
   /** Registers a consumer (worker only). A failing message is dead-lettered, never requeued in a loop. */
   async consume(binding: QueueBinding, handler: MessageHandler) {
+    if (this.inMemory) {
+      memoryBus.subscribe(binding.queue, binding.routingKeys, handler);
+      return;
+    }
     this.consumers.push({ binding, handler });
     if (this.channel) await this.attach(this.channel, binding, handler);
   }

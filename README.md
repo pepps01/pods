@@ -112,4 +112,4 @@ Security notes and open items: [docs/SECURITY.md](docs/SECURITY.md). AWS Terrafo
 
 ## Deploying
 
-Free test deployment (Vercel + Render + Neon + Upstash + CloudAMQP + R2 + Brevo, Paystack test mode): [docs/DEPLOY.md](docs/DEPLOY.md).
+Free test deployment (Vercel + Render + Supabase, Paystack test mode; Redis and RabbitMQ replaced by in-process fallbacks on a single instance): [docs/DEPLOY.md](docs/DEPLOY.md).

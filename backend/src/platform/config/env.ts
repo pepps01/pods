@@ -5,6 +5,12 @@ const bool = z
   .default('false')
   .transform((v) => v === 'true');
 
+/** Empty means unset, so a host's blank variable does not count as a URL. */
+const optionalUrl = z
+  .string()
+  .optional()
+  .transform((v) => (v?.trim() ? v.trim() : undefined));
+
 /** All configuration comes from the environment and is validated once at boot. */
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -26,8 +32,12 @@ export const EnvSchema = z.object({
   COOKIE_DOMAIN: z.string().optional(),
 
   DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().min(1),
-  RABBITMQ_URL: z.string().min(1),
+  /** Connections per process (the API and an in-process worker each have a pool). */
+  PG_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** Unset: in-process store (single instance only). */
+  REDIS_URL: optionalUrl,
+  /** Unset: in-process event bus (single instance only; requires RUN_WORKER_IN_API=true). */
+  RABBITMQ_URL: optionalUrl,
 
   STORAGE_DRIVER: z.enum(['s3']).default('s3'),
   S3_ENDPOINT: z.string().optional(),
@@ -68,6 +78,9 @@ export type Env = z.infer<typeof EnvSchema>;
 const checks = (e: Env): string[] => [
   ...(e.NODE_ENV === 'production' && e.PAYMENT_PROVIDER === 'fake' ? ['PAYMENT_PROVIDER: the fake provider is for development only'] : []),
   ...(e.NODE_ENV === 'production' && e.RATE_LIMIT_MULTIPLIER !== 1 ? ['RATE_LIMIT_MULTIPLIER: must be 1 in production'] : []),
+  ...(!e.RABBITMQ_URL && !e.RUN_WORKER_IN_API
+    ? ['RABBITMQ_URL: required unless RUN_WORKER_IN_API=true (the in-process event bus only reaches a worker in the same process)']
+    : []),
   ...(e.PAYMENT_PROVIDER === 'paystack' && !e.PAYSTACK_SECRET_KEY ? ['PAYSTACK_SECRET_KEY: required when PAYMENT_PROVIDER=paystack'] : []),
 ];
 

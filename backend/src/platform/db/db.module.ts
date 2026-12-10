@@ -48,7 +48,7 @@ class PoolCloser implements OnApplicationShutdown {
     {
       provide: PG_POOL,
       inject: [ENV],
-      useFactory: (env: Env) => new Pool({ connectionString: env.DATABASE_URL, max: 10 }),
+      useFactory: (env: Env) => new Pool({ connectionString: env.DATABASE_URL, max: env.PG_POOL_MAX }),
     },
     { provide: DB, inject: [PG_POOL], useFactory: (pool: Pool): Db => drizzle(pool, { schema }) },
     { provide: UNIT_OF_WORK, useClass: DrizzleUnitOfWork },
