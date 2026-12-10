@@ -63,8 +63,8 @@ export const EnvSchema = z.object({
    */
   RATE_LIMIT_MULTIPLIER: z.coerce.number().int().min(1).max(1000).default(1),
 
-  /** `fake` completes payments on a local test page; never allowed in production. */
-  PAYMENT_PROVIDER: z.enum(['fake', 'paystack']).default('fake'),
+  /** `fake` completes payments on a local test page; never allowed in production. `none` switches payments off. */
+  PAYMENT_PROVIDER: z.enum(['fake', 'paystack', 'none']).default('fake'),
   PAYSTACK_SECRET_KEY: z.string().optional(),
   PAYSTACK_BASE_URL: z.string().default('https://api.paystack.co'),
   /** Platform share of each sale and tip, in basis points (2000 = 20%). */

@@ -42,7 +42,7 @@ Without your own domain, some mail lands in spam.
 
 ## Paystack
 
-Settings → API Keys & Webhooks → copy the **test** secret key (`sk_test_…`) → `PAYSTACK_SECRET_KEY`. After the API is live, set the test webhook URL to `https://<api-host>/api/v1/webhooks/paystack`.
+Optional: without a key, set `PAYMENT_PROVIDER=none` and the site runs with tips, paid stories and payouts switched off. To turn them on: Settings → API Keys & Webhooks → copy the **test** secret key (`sk_test_…`) → `PAYSTACK_SECRET_KEY`. After the API is live, set the test webhook URL to `https://<api-host>/api/v1/webhooks/paystack`.
 
 ## Render (API)
 
