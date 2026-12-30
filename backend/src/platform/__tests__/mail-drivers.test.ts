@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadEnv } from '../config/env';
 import { BrevoMailer, parseFrom } from '../mail/brevo.mailer';
 import { LogMailer } from '../mail/log.mailer';
+import { SesMailer } from '../mail/ses.mailer';
 
 const base = { DATABASE_URL: 'postgres://x', JWT_SECRET: 'x'.repeat(32), RUN_WORKER_IN_API: 'true' };
 
@@ -43,7 +44,26 @@ describe('BrevoMailer', () => {
   });
 });
 
+describe('SesMailer', () => {
+  it('sends a simple email from MAIL_FROM', async () => {
+    const send = vi.fn().mockResolvedValue({ MessageId: 'm1' });
+    const mailer = new SesMailer({ region: 'eu-west-1' }, 'Pods <hello@example.com>', { send } as never);
+    await mailer.send({ to: 'u@example.com', subject: 'Hi', text: 'Body', html: '<p>Body</p>' });
+    const input = send.mock.calls[0]![0].input;
+    expect(input.FromEmailAddress).toBe('Pods <hello@example.com>');
+    expect(input.Destination).toEqual({ ToAddresses: ['u@example.com'] });
+    expect(input.Content.Simple.Subject.Data).toBe('Hi');
+    expect(input.Content.Simple.Body.Text.Data).toBe('Body');
+    expect(input.Content.Simple.Body.Html.Data).toBe('<p>Body</p>');
+  });
+});
+
 describe('mail settings', () => {
+  it('requires SES_REGION for the ses driver', () => {
+    expect(() => loadEnv({ ...base, MAIL_DRIVER: 'ses' })).toThrow(/SES_REGION/);
+    expect(loadEnv({ ...base, MAIL_DRIVER: 'ses', SES_REGION: 'eu-west-1' }).MAIL_DRIVER).toBe('ses');
+  });
+
   it('requires BREVO_API_KEY for the brevo driver', () => {
     expect(() => loadEnv({ ...base, MAIL_DRIVER: 'brevo' })).toThrow(/BREVO_API_KEY/);
     expect(loadEnv({ ...base, MAIL_DRIVER: 'brevo', BREVO_API_KEY: 'k' }).MAIL_DRIVER).toBe('brevo');

@@ -49,8 +49,11 @@ export const EnvSchema = z.object({
   S3_FORCE_PATH_STYLE: bool,
   MEDIA_CDN_URL: z.string().optional(),
 
-  /** smtp (Mailpit locally) | brevo (HTTPS API; for hosts that block SMTP) | log (write emails to the log). */
-  MAIL_DRIVER: z.enum(['smtp', 'brevo', 'log']).default('smtp'),
+  /** smtp (Mailpit locally) | ses / brevo (HTTPS APIs; for hosts that block SMTP) | log (write emails to the log). */
+  MAIL_DRIVER: z.enum(['smtp', 'ses', 'brevo', 'log']).default('smtp'),
+  SES_REGION: z.string().optional(),
+  SES_ACCESS_KEY_ID: z.string().optional(),
+  SES_SECRET_ACCESS_KEY: z.string().optional(),
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default('Pods <no-reply@pods.local>'),
   SMTP_URL: z.string().default('smtp://localhost:1025'),
@@ -83,6 +86,7 @@ const checks = (e: Env): string[] => [
   ...(!e.RABBITMQ_URL && !e.RUN_WORKER_IN_API
     ? ['RABBITMQ_URL: required unless RUN_WORKER_IN_API=true (the in-process event bus only reaches a worker in the same process)']
     : []),
+  ...(e.MAIL_DRIVER === 'ses' && !e.SES_REGION ? ['SES_REGION: required when MAIL_DRIVER=ses'] : []),
   ...(e.MAIL_DRIVER === 'brevo' && !e.BREVO_API_KEY ? ['BREVO_API_KEY: required when MAIL_DRIVER=brevo'] : []),
   ...(e.PAYMENT_PROVIDER === 'paystack' && !e.PAYSTACK_SECRET_KEY ? ['PAYSTACK_SECRET_KEY: required when PAYMENT_PROVIDER=paystack'] : []),
 ];

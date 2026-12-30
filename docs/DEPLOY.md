@@ -8,7 +8,7 @@ A free, public test deployment with as few services as possible. Real payments s
 | API + worker (`backend/`) | **Render** free web service (Docker), one instance |
 | PostgreSQL | **Supabase**, its own `pods` database |
 | Image storage | **Supabase Storage** (S3 protocol) |
-| Email | **Brevo** free plan (300 emails a day, sent over HTTPS) |
+| Email | **Amazon SES** (or Brevo's free plan), both sent over HTTPS |
 | Payments | **Paystack** test mode |
 | Redis, RabbitMQ | Not used: in-process fallbacks (see below) |
 
@@ -37,7 +37,19 @@ Pods uses its **own database** inside your Supabase project, never the default `
 ## Email
 
 Render's free plan blocks outbound SMTP (ports 25, 465 and 587), so SMTP providers such as
-Gmail cannot be used there. Use Brevo's HTTPS API instead:
+Gmail cannot be used there. Use an HTTPS API instead.
+
+**Amazon SES** (`MAIL_DRIVER=ses`):
+
+1. SES console (pick a region, e.g. eu-west-1) → **Identities → Create identity**: verify the
+   sender email address (or a domain, which also lands less mail in spam).
+2. New accounts start in the **sandbox**: mail only reaches verified addresses, 200 a day.
+   Request production access (**Account dashboard → Request production access**) before launch.
+3. IAM → create a user with only `ses:SendEmail` and `ses:SendRawEmail`, then an access key.
+4. On Render set `MAIL_DRIVER=ses`, `SES_REGION`, `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY`,
+   and `MAIL_FROM=Pods <verified-address>`.
+
+**Brevo** (`MAIL_DRIVER=brevo`):
 
 1. Sign up at brevo.com, then **Senders, domains & dedicated IPs → Senders → Add a sender**
    and verify the address you will send from (any inbox you own, e.g. Gmail).

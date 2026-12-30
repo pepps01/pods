@@ -1,6 +1,6 @@
 /**
  * Transactional email port (verify email, password reset, receipts).
- * Adapters, chosen by MAIL_DRIVER: SMTP (Mailpit locally), Brevo's HTTPS API, or log.
+ * Adapters, chosen by MAIL_DRIVER: SMTP (Mailpit locally), Amazon SES or Brevo (HTTPS), or log.
  */
 export const MAILER = Symbol('Mailer');
 
