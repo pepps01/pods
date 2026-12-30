@@ -8,7 +8,9 @@ export class SmtpMailer implements MailerPort {
     smtpUrl: string,
     private readonly from: string,
   ) {
-    this.transport = createTransport(smtpUrl);
+    // Short timeouts: a blocked or slow SMTP server must not hold a request for minutes
+    // (nodemailer waits 2 minutes by default). Some hosts block outbound SMTP entirely.
+    this.transport = createTransport({ url: smtpUrl, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 });
   }
 
   async send(m: MailMessage): Promise<void> {

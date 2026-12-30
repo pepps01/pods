@@ -57,12 +57,12 @@ services:
       # https://<ref>.supabase.co/storage/v1/object/public/pods-media-public
       - key: MEDIA_CDN_URL
         sync: false
-      # Email over SMTP, e.g. Gmail with an app password:
-      # smtps://you%40gmail.com:<app-password>@smtp.gmail.com:465
+      # Render's free plan blocks outbound SMTP, so email goes over HTTPS (Brevo) or,
+      # until a Brevo key is added, is written to the log (MAIL_DRIVER=log).
+      # To send for real: MAIL_DRIVER=brevo, BREVO_API_KEY, and MAIL_FROM set to a sender
+      # address verified in Brevo, e.g. "Pods <you@gmail.com>".
       - key: MAIL_DRIVER
-        value: smtp
-      - key: SMTP_URL
-        sync: false
+        value: log
       - key: MAIL_FROM
         sync: false
       # Payments are off until a provider key is added. To turn them on, set

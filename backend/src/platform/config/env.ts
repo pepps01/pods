@@ -49,7 +49,9 @@ export const EnvSchema = z.object({
   S3_FORCE_PATH_STYLE: bool,
   MEDIA_CDN_URL: z.string().optional(),
 
-  MAIL_DRIVER: z.enum(['smtp', 'ses', 'resend']).default('smtp'),
+  /** smtp (Mailpit locally) | brevo (HTTPS API; for hosts that block SMTP) | log (write emails to the log). */
+  MAIL_DRIVER: z.enum(['smtp', 'brevo', 'log']).default('smtp'),
+  BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default('Pods <no-reply@pods.local>'),
   SMTP_URL: z.string().default('smtp://localhost:1025'),
 
@@ -81,6 +83,7 @@ const checks = (e: Env): string[] => [
   ...(!e.RABBITMQ_URL && !e.RUN_WORKER_IN_API
     ? ['RABBITMQ_URL: required unless RUN_WORKER_IN_API=true (the in-process event bus only reaches a worker in the same process)']
     : []),
+  ...(e.MAIL_DRIVER === 'brevo' && !e.BREVO_API_KEY ? ['BREVO_API_KEY: required when MAIL_DRIVER=brevo'] : []),
   ...(e.PAYMENT_PROVIDER === 'paystack' && !e.PAYSTACK_SECRET_KEY ? ['PAYSTACK_SECRET_KEY: required when PAYMENT_PROVIDER=paystack'] : []),
 ];
 
