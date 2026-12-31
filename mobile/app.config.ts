@@ -21,6 +21,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: config.name ?? 'Pods',
     slug: config.slug ?? 'pods',
     android: { ...config.android, ...(googleServicesFile ? { googleServicesFile } : {}) },
+    ios: { ...config.ios, ...(existsSync('./GoogleService-Info.plist') ? { googleServicesFile: './GoogleService-Info.plist' } : {}) },
     extra: { ...config.extra, ...(projectId ? { eas: { ...config.extra?.eas, projectId } } : {}) },
   };
 };

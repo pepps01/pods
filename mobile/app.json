@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F5F4F1",
     "ios": {
-      "bundleIdentifier": "ng.pods.app",
+      "bundleIdentifier": "com.pods.app",
       "supportsTablet": false,
       "associatedDomains": [
         "applinks:pods.ng",
@@ -19,7 +19,7 @@
       }
     },
     "android": {
-      "package": "ng.pods.app",
+      "package": "com.pods.app",
       "edgeToEdgeEnabled": true,
       "intentFilters": [
         {
@@ -56,6 +56,7 @@
     },
     "plugins": [
       "expo-router",
+      "@react-native-firebase/app",
       "expo-secure-store",
       "expo-font",
       [
