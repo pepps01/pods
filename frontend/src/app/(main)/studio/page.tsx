@@ -6,7 +6,7 @@ import { formatDateTime } from '@/lib/format';
 import { requireUser } from '@/lib/session';
 import { CreatorGate, StatusBadge } from './studio-ui';
 
-export const metadata = { title: 'Studio' };
+export const metadata = { title: 'Studio', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 const TABS: { label: string; status?: StoryStatus }[] = [

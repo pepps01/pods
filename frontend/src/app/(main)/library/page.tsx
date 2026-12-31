@@ -4,7 +4,7 @@ import { StoryCard, StoryGrid } from '@/components/story-card';
 import { serverApi } from '@/lib/api';
 import { requireUser } from '@/lib/session';
 
-export const metadata = { title: 'Library' };
+export const metadata = { title: 'Library', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 const TABS = [

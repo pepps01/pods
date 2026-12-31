@@ -7,7 +7,7 @@ import { CreatorGate } from '../studio-ui';
 import { PayoutAccountPanel } from './payout-account-panel';
 import { WithdrawPanel } from './withdraw-panel';
 
-export const metadata = { title: 'Earnings' };
+export const metadata = { title: 'Earnings', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 const TX_LABEL: Record<EarningsTransaction['type'], string> = {

@@ -5,7 +5,7 @@ import { serverApi } from '@/lib/api';
 import { requireUser } from '@/lib/session';
 import { CreatorGate } from '../../studio-ui';
 
-export const metadata = { title: 'Story stats' };
+export const metadata = { title: 'Story stats', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : '—');

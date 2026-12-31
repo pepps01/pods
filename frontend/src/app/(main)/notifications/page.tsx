@@ -5,7 +5,7 @@ import { timeAgo } from '@/lib/format';
 import { requireUser } from '@/lib/session';
 import { MarkAllRead } from './mark-all-read';
 
-export const metadata = { title: 'Notifications' };
+export const metadata = { title: 'Notifications', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 const storyPath = (s: NonNullable<NotificationItem['story']>) => `/s/${s.slug ?? s.id}`;

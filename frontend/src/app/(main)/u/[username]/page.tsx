@@ -18,11 +18,13 @@ const loadPublic = cache((username: string) => publicApi.users.profile(username,
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
   const p = await loadPublic(username);
-  if (!p) return { title: 'Profile' };
+  if (!p) return { title: 'Profile', robots: { index: false } };
+  const url = `/u/${p.username}`;
   return {
     title: `${p.displayName} (@${p.username})`,
     description: p.bio ?? `Stories by ${p.displayName} on Pods`,
-    openGraph: { title: p.displayName, description: p.bio ?? `Stories by ${p.displayName} on Pods`, type: 'profile' },
+    alternates: { canonical: url },
+    openGraph: { url, title: p.displayName, description: p.bio ?? `Stories by ${p.displayName} on Pods`, type: 'profile' },
   };
 }
 

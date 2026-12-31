@@ -3,7 +3,7 @@ import { LogoutButton } from '@/components/logout-button';
 import { requireUser } from '@/lib/session';
 import { AccountSettings } from './account-settings';
 
-export const metadata = { title: 'Profile' };
+export const metadata = { title: 'Profile', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {

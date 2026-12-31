@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { publicApi, serverApi } from '@/lib/api';
 import { getSessionUser } from '@/lib/session';
+import { JsonLd } from '@/components/json-ld';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { Reader } from './reader';
 
 export const dynamic = 'force-dynamic';
@@ -79,15 +81,32 @@ export default async function StoryReaderPage({ params }: Params) {
       </main>
     );
   }
+  const url = `${SITE_URL}/s/${story.slug ?? story.id}`;
+  const teaser = initial.items.find((x) => !x.locked && 'body' in x)?.body ?? '';
   return (
-    <Reader
-      key={story.id}
-      story={story}
-      initial={initial}
-      initialFrom={from}
-      startAt={startAt}
-      signedIn={!!user}
-      following={creator?.isFollowing ?? false}
-    />
+    <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: story.title || 'Untitled story',
+          description: teaser.replace(/\s+/g, ' ').slice(0, 180) || undefined,
+          url,
+          mainEntityOfPage: url,
+          datePublished: story.publishedAt ?? undefined,
+          author: { '@type': 'Person', name: story.creator.displayName, url: `${SITE_URL}/u/${story.creator.username}` },
+          publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+        }}
+      />
+      <Reader
+        key={story.id}
+        story={story}
+        initial={initial}
+        initialFrom={from}
+        startAt={startAt}
+        signedIn={!!user}
+        following={creator?.isFollowing ?? false}
+      />
+    </>
   );
 }

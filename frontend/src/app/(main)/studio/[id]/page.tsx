@@ -5,7 +5,7 @@ import { requireUser } from '@/lib/session';
 import { StoryEditor } from '../story-editor';
 import { CreatorGate } from '../studio-ui';
 
-export const metadata = { title: 'Edit story' };
+export const metadata = { title: 'Edit story', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function EditStoryPage({ params }: { params: Promise<{ id: string }> }) {

@@ -6,8 +6,15 @@ import { UnreadBadge } from '@/components/unread-badge';
 import { Wordmark } from '@/components/wordmark';
 import { publicApi, serverApi } from '@/lib/api';
 import { getSessionUser } from '@/lib/session';
+import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: { absolute: 'Pods · Read stories in segments' },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
+};
 
 const FEEDS = [
   { key: 'following', label: 'Following' },
