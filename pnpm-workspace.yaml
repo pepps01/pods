@@ -8,3 +8,5 @@ packages:
 allowBuilds:
   '@swc/core': true
   esbuild: true
+  '@firebase/util': true
+  protobufjs: true
