@@ -1,6 +1,7 @@
 import type { AuthResponse, LoginRequest, MeResponse, SignupRequest } from '@pods/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, refreshSession, tokenStore } from './api';
+import { trackLogin, trackSignUp } from './firebase';
 import { registerForPush, unregisterPush } from './push';
 
 interface AuthState {
@@ -44,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.auth.login(body);
     if (res.tokens) await tokenStore.save(res.tokens);
     setUser(res.user);
+    trackLogin('password');
     void registerForPush();
   }, []);
 
@@ -51,6 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.auth.signup(body);
     if (res.tokens) await tokenStore.save(res.tokens);
     setUser(res.user);
+    trackSignUp('password');
     void registerForPush();
   }, []);
 

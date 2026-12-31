@@ -5,13 +5,14 @@ import {
   Lato_900Black,
   useFonts,
 } from '@expo-google-fonts/lato';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '@/lib/auth';
+import { trackScreen } from '@/lib/firebase';
 import { listenForPushTaps } from '@/lib/push';
 import { useColors, useScheme } from '@/theme';
 
@@ -27,6 +28,13 @@ export default function RootLayout() {
   }, [loaded]);
 
   useEffect(() => listenForPushTaps(), []);
+
+  // Screen views for Firebase Analytics: the first path segment only, so no ids or usernames are sent.
+  const pathname = usePathname();
+  useEffect(() => {
+    const parts = pathname.split('/').filter(Boolean);
+    trackScreen(parts.length === 0 ? '/' : parts.length === 1 ? `/${parts[0]}` : `/${parts[0]}/:id`);
+  }, [pathname]);
 
   // The window behind the screens (seen during transitions and keyboard moves) follows the mode.
   useEffect(() => {
