@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Lato } from 'next/font/google';
+import { Analytics } from '@/components/analytics';
 import { ThemeWatcher } from '@/components/theme-watcher';
 import { themeBootScript } from '@/lib/theme';
 import './globals.css';
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <ThemeWatcher />
+        <Analytics />
       </body>
     </html>
   );
