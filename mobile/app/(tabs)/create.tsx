@@ -39,7 +39,7 @@ export default function Create() {
   const [items, setItems] = useState<StudioStory[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const canWrite = user?.role === 'creator' || user?.role === 'admin';
+  const canWrite = user?.role === 'creator';
 
   const load = useCallback(async () => {
     if (!canWrite) return;

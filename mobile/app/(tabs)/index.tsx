@@ -38,7 +38,7 @@ export default function Home() {
   const [reading, setReading] = useState<LibraryItem[]>([]);
   const [rings, setRings] = useState<Ring[]>([]);
   const [unread, setUnread] = useState(0);
-  const canWrite = user?.role === 'creator' || user?.role === 'admin';
+  const canWrite = user?.role === 'creator';
   const [refreshing, setRefreshing] = useState(false);
   const tile = (width - 16 * 2 - 12) / 2;
 

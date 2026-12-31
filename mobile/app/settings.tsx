@@ -296,8 +296,7 @@ function DataCard({ role, forget }: { role: string; forget: () => Promise<void> 
       <Text style={heading(colors)}>Your data</Text>
       <Text style={s.body}>Download everything Pods holds about you from your profile on the web.</Text>
       <Button label="Open on the web" variant="secondary" onPress={() => void Linking.openURL(`${SITE_URL}/profile`)} />
-      {role !== 'admin' &&
-        (!confirming ? (
+      {(!confirming ? (
           <Pressable accessibilityRole="button" onPress={() => setConfirming(true)}>
             <Text style={{ fontFamily: fonts.bold, color: colors.emberText }}>Delete my account…</Text>
           </Pressable>

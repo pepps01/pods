@@ -9,11 +9,11 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.staging.pods.ng/api/v1", "EXPO_PUBLIC_SITE_URL": "https://staging.pods.ng" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://pods-5ffx.onrender.com/api/v1", "EXPO_PUBLIC_SITE_URL": "https://pods-web-phi.vercel.app" }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.pods.ng/api/v1", "EXPO_PUBLIC_SITE_URL": "https://pods.ng" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://pods-5ffx.onrender.com/api/v1", "EXPO_PUBLIC_SITE_URL": "https://pods-web-phi.vercel.app" }
     }
   },
   "submit": {
